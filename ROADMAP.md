@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-A v0.1 é uma versão local. As outras versões são propostas. Os comandos futuros
+As versões 0.1 e 0.2 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -11,7 +11,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | Versão | Entrega verificável | Estado |
 |---|---|---|
 | 0.1 | Verificar um contrato e produzir um contraexemplo | Concluída localmente |
-| 0.2 | Explicar dependências e invalidar evidências | Planejada |
+| 0.2 | Explicar dependências e invalidar evidências | Concluída localmente |
 | 0.3 | Comparar contratos de duas revisões | Planejada |
 | 0.4 | Recuperar garantias por ajustes permitidos | Planejada |
 | 0.5 | Proteger a referência aprovada | Planejada |
@@ -57,20 +57,19 @@ O relatório vale somente para o modelo fornecido.
 
 ## v0.2 · GhostPremise e histórico de evidências
 
-**Uso planejado** — `proofkiwi impact cache.retention` e `proofkiwi explain record_still_present`.
+**Uso** — `proofkiwi impact examples/store/project.json cache.retention` e
+`proofkiwi explain examples/store/project.json orders.retry_safe`.
 
-- Introduzir identificadores estáveis por módulo e origem de cada premissa, incluindo
-  arquivo, chave, unidade e classificação como declarada, extraída ou demonstrada.
-- Separar requisitos de ambiente, parâmetros de configuração e fatos da implementação.
-  Uma premissa manual continua identificada como manual em toda a cadeia.
-- Construir um grafo dirigido entre premissas, garantias e evidências. Rejeitar ciclos
-  de justificativa e referências inexistentes. Mostrar o caminho até cada garantia afetada.
-- Registrar em `proofkiwi.lock` o formato, versão do motor, solver, fórmulas normalizadas,
-  dependências e resultado. Não persistir dados sensíveis de testemunhas por padrão.
-- Marcar resultados como STALE ao mudar uma dependência. Revalidar o conjunto afetado.
-  Em caso de dependências desconhecidas, revalidar tudo. Nunca reutilizar UNKNOWN.
-- Usar núcleos insatisfatíveis como explicação auxiliar. Rechecar premissas removidas
-  para obter conjuntos mínimos por inclusão quando solicitado.
+- [x] Premissas declaradas e extraídas de JSON com arquivo, chave, variável e unidade.
+- [x] Grafo de identificadores por módulo, caminhos transitivos, detecção de ciclos
+  e validação de referências. Cada meta é verificada a partir das premissas de origem.
+- [x] Evidências locais versionadas em `*.proofkiwi.lock` com histórico das últimas
+  20 mudanças por meta. O arquivo contém fórmulas e valores de configuração.
+- [x] Revalidação seletiva com `verify --incremental` em ambiente local confiável.
+  Referências inexistentes encerram a execução com erro. Cache inválido provoca
+  revalidação completa. Remoções são relatadas e ainda não bloqueiam o resultado.
+- [x] Explicação de suporte mínimo por inclusão com núcleo insatisfatível do Z3
+  e tentativas de remoção. O resultado não promete o menor número de premissas.
 
 **Aceite** — Alterar a retenção invalida as garantias dependentes inclusive indiretas,
 preserva um módulo independente e produz o mesmo veredito de uma execução completa.

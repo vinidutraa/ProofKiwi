@@ -3,7 +3,7 @@
 Check what a set of assumptions actually guarantees. ProofKiwi translates small
 declarative contracts into Z3 queries and returns concrete counterexamples.
 
-**0.1.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
+**0.2.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
 
 ## Try it
 
@@ -31,7 +31,77 @@ Reducing retention from 1440 to 360 minutes leaves a positive TTL, but a retry a
 minute 360 can arrive after expiration. Any delay from 360 through 720 is a valid
 witness. The solver need not return the earliest one.
 
-## Contract format
+## Track a change across modules
+
+GhostPremise traces the assumptions behind each goal. Run these commands from the
+repository root or the unpacked source distribution. Use a temporary copy to keep
+the example unchanged.
+
+```sh
+work=$(mktemp -d)
+cp examples/store/*.json "$work/"
+project="$work/project.json"
+proofkiwi verify "$project"
+proofkiwi impact "$project" cache.retention
+proofkiwi explain "$project" orders.retry_safe
+
+printf '{"retention_minutes": 360}\n' > "$work/config.json"
+proofkiwi verify "$project" --incremental
+# Exit 1 is expected. Restore the guarantee and inspect the transitions.
+printf '{"retention_minutes": 721}\n' > "$work/config.json"
+proofkiwi verify "$project" --incremental
+proofkiwi history "$project" orders.retry_safe
+```
+
+The impact query reports one shortest path to each affected node.
+
+```text
+cache.retention -> cache.covers_window
+cache.retention -> cache.covers_window -> orders.retry_safe
+```
+
+At 360 minutes the two cache-dependent goals become stale and fail rechecking.
+The tenant rule is unchanged and can reuse its previous evidence. At 721 minutes
+the goals pass again. You choose the repair manually in this version.
+
+### Project semantics
+
+The [store manifest](examples/store/project.json) uses schema `proofkiwi/1`.
+All modules share one typed variable namespace. Premises and goals have unique
+`module.identifier` names. Use a string for a declared premise. To extract a
+value from [configuration](examples/store/config.json), specify a project-local
+JSON file, a top-level integer or boolean key, a variable and a unit. Extraction
+asserts equality. Units are labels with no automatic conversion.
+
+Each goal specifies a boolean `claim` and a list of nodes it `requires`.
+Only reachable premises constrain that goal. Referring to another goal imports
+its transitive premises. Every goal is proved independently, so a false lemma
+cannot make a dependent goal pass by contradiction. A project passes only when
+every goal passes. Unused premises are parsed but never globally asserted.
+
+`explain` computes one sufficient set from an unsatisfiable core, then tries
+removing each remaining premise. MINIMAL means no single premise can be dropped
+from that set. Other sufficient sets can be smaller. A timeout during minimization
+leaves the proof result intact and marks only the support UNKNOWN.
+
+### Evidence and trust
+
+`verify` atomically replaces a reserved sibling file, e.g. `project.proofkiwi.lock`.
+It contains normalized expressions (including configuration literals), source
+locations, dependency fingerprints and the last 20 changes of input fingerprint
+or verdict per current goal. It omits counterexamples. Keep this file local.
+Deleting a goal removes its history on the next verification and is reported in
+`removed`. This release does not block requirement deletion.
+
+Default verification recomputes every goal. Use `--incremental` only with your
+own trusted local cache. Its checksum catches accidental corruption, not malicious
+edits. A valid cached VERIFIED result is reused only for unchanged dependency
+fingerprints and tool versions. Stale evidence triggers a new check. An unreadable
+JSON snapshot or checksum mismatch triggers a full rebuild. Invalid projects,
+cycles or missing dependencies fail before replacing the snapshot. Use a full
+check on untrusted branches and after editing the engine in place.
+
+## Single-contract format (v0.1 compatible)
 
 ```json
 {
@@ -78,7 +148,7 @@ unsatisfiable query establishes the implication under A.
 | 3 | UNKNOWN | A solver query was inconclusive. Inspect individual results. |
 
 For mixed results UNKNOWN takes precedence over REFUTED. The timeout is per
-query. JSON contains contract, status, results keyed by guarantee, and optional
+query. Verification JSON contains contract, status, results keyed by guarantee, and optional
 reason or counterexample fields. Unconstrained variables may receive arbitrary values.
 
 ## Scope

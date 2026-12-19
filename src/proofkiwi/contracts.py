@@ -1,5 +1,7 @@
 """Parse a small, typed expression language without executing user code."""
 
+from __future__ import annotations
+
 import ast
 import json
 import keyword
@@ -13,9 +15,9 @@ import z3
 @dataclass
 class Contract:
     name: str
-    variables: dict
-    assumptions: dict
-    guarantees: dict
+    variables: dict[str, z3.ExprRef]
+    assumptions: dict[str, z3.BoolRef]
+    guarantees: dict[str, z3.BoolRef]
 
 
 def unique_fields(pairs):
@@ -27,7 +29,7 @@ def unique_fields(pairs):
     return fields
 
 
-def identifier(name):
+def identifier(name: str) -> None:
     if not re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", name) or keyword.iskeyword(name):
         raise ValueError(f"invalid identifier: {name!r}")
 
@@ -56,7 +58,7 @@ COMPARISONS = {
 }
 
 
-def translate(node, variables):
+def translate(node: ast.AST, variables: dict[str, z3.ExprRef]) -> z3.ExprRef:
     def child(item):
         return translate(item, variables)
 
@@ -95,8 +97,11 @@ def translate(node, variables):
     raise ValueError(f"unsupported expression: {type(node).__name__}")
 
 
-def parse_contract(raw):
-    data = json.loads(raw, object_pairs_hook=unique_fields)
+def parse_contract(raw: str) -> Contract:
+    return compile_contract(json.loads(raw, object_pairs_hook=unique_fields))
+
+
+def compile_contract(data: dict, *, validate_label=identifier) -> Contract:
     keys = {"name", "variables", "assumptions", "guarantees"}
     if not isinstance(data, dict) or set(data) != keys:
         raise ValueError("expected exactly: name, variables, assumptions, guarantees")
@@ -117,7 +122,7 @@ def parse_contract(raw):
     def expressions(section):
         result = {}
         for name, source in data[section].items():
-            identifier(name)
+            validate_label(name)
             if not isinstance(source, str) or not source.isascii() or "#" in source:
                 raise ValueError(
                     f"{section}.{name}: expected ASCII expression without comments"

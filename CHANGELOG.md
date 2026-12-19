@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Track declared premises and configuration across modules with GhostPremise.
+- Add verify, impact, explain and history commands. Preserve the 0.1 check format.
+- Add opt-in incremental verification and a bounded local history of verdicts.
+- Ship examples and tests in the source archive.
+
 ## 0.1.0
 
 - Check JSON contracts with independent Z3 queries and reject contradictory assumptions.

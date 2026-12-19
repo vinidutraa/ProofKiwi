@@ -2,6 +2,8 @@
 
 import z3
 
+from .contracts import Contract
+
 
 def witness(model, variables):
     values = {}
@@ -11,7 +13,7 @@ def witness(model, variables):
     return values
 
 
-def check(contract, timeout_ms=5000):
+def check(contract: Contract, timeout_ms: int = 5000) -> dict:
     solver = z3.Solver()
     solver.set(timeout=timeout_ms)
     solver.add(*contract.assumptions.values())

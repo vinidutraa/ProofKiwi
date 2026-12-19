@@ -17,3 +17,19 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: proofkiwi check examples/cache.json
+      - run: proofkiwi verify examples/store/project.json
+      - run: proofkiwi explain examples/store/project.json orders.retry_safe --json
+      - run: python -m pip check
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.17.8 build twine
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
