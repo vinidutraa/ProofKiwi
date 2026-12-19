@@ -21,6 +21,7 @@ class Project:
     formulas: dict[str, z3.BoolRef]
     origins: dict[str, dict]
     graph: Graph
+    values: dict[str, int | bool]
 
     @property
     def goals(self) -> set[str]:
@@ -54,10 +55,17 @@ def load_project(path: Path) -> Project:
     data = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique_fields)
     root = path.resolve().parent
 
+    files = {}
+
     def read(name: str) -> str:
         source = (root / name).resolve()
         if not source.is_relative_to(root) or source.suffix != ".json":
             raise ValueError(f"{name}: expected JSON inside the project")
+        metadata = source.stat()
+        identity = (metadata.st_dev, metadata.st_ino)
+        if identity in files:
+            raise ValueError(f"configuration file alias: {name} and {files[identity]}")
+        files[identity] = name
         return source.read_text(encoding="utf8")
 
     return compile_project(data, path.name, read)
@@ -72,6 +80,7 @@ def compile_project(data: dict, filename: str, read: Callable[[str], str]) -> Pr
         raise ValueError("expected premises and a nonempty goals object")
     if premises.keys() & goals.keys():
         raise ValueError("a goal cannot also be a premise")
+    values = {}
     configs = {}
     origins = {}
     edges = {}
@@ -93,6 +102,7 @@ def compile_project(data: dict, filename: str, read: Callable[[str], str]) -> Pr
             if not isinstance(config, dict) or type(config.get(key)) not in (int, bool):
                 raise ValueError(f"{name}: expected an integer or boolean at {key!r}")
             identifier(item["variable"])
+            values[name] = config[key]
             expressions[name] = f"{item['variable']} == {config[key]}"
             origins[name] = {"kind": "extracted", **item}
         edges[name] = ()
@@ -121,4 +131,6 @@ def compile_project(data: dict, filename: str, read: Callable[[str], str]) -> Pr
         },
         validate_label=qualified,
     )
-    return Project(contract.name, contract.variables, contract.guarantees, origins, graph)
+    return Project(
+        contract.name, contract.variables, contract.guarantees, origins, graph, values
+    )

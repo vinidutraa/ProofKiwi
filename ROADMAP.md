@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.3 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.4 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -13,7 +13,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.1 | Verificar um contrato e produzir um contraexemplo | Concluída localmente |
 | 0.2 | Explicar dependências e invalidar evidências | Concluída localmente |
 | 0.3 | Comparar contratos de duas revisões | Concluída localmente |
-| 0.4 | Recuperar garantias por ajustes permitidos | Planejada |
+| 0.4 | Recuperar garantias por ajustes permitidos | Concluída localmente |
 | 0.5 | Proteger a referência aprovada | Planejada |
 | 0.6 | Revisar pull requests no GitHub | Planejada |
 | 0.7 | Publicar avaliação reproduzível | Planejada |
@@ -98,18 +98,17 @@ Exercitar garantias removidas, contratos disjuntos e alterações em ambas as di
 
 ## v0.4 · Recuperação de garantias
 
-**Uso planejado** — `proofkiwi repair record_still_present --allow ttl`.
+**Uso** — `proofkiwi repair projeto/project.json orders.retry_safe --allow ttl=1:1440 --protect original/project.json`.
 
-- Definir parâmetros editáveis, unidade, intervalo finito e custo. Fixar requisitos
-  protegidos e todas as demais variáveis de configuração.
-- Gerar candidatos por otimização ou busca finita. Alternar síntese e busca de
-  contraexemplos até verificar todas as entradas ou atingir o orçamento.
-- Revalidar o candidato com uma consulta independente contra o contrato original
-  e todas as garantias afetadas. Rejeitar candidatos que tornem o domínio vazio.
-- Apresentar valores anterior e sugerido, custo e justificativa. Distinguir solução
-  viável, ótimo comprovado, inviável no intervalo e busca inconclusiva.
-- Produzir uma sugestão revisável sem editar o código. Exigir evidência de que nenhum
-  candidato mais barato é válido antes de declarar mínimo.
+- [x] Delimitar inteiros editáveis, unidades e pesos. Manter os outros valores fixos.
+- [x] Exigir todas as garantias afetadas para cada entrada válida usando quantificação
+  universal, busca binária sobre o custo e rechecagem independente de candidatos.
+- [x] Reaplicar opcionalmente um manifesto de referência com `--protect`. Rejeitar
+  domínios vazios, parâmetros editáveis nas premissas de entrada e vínculos ambíguos.
+- [x] Distinguir proposta viável, ótimo comprovado, inviabilidade e busca inconclusiva.
+  A ferramenta não escreve nas configurações, nos contratos ou nos locks durante o reparo.
+- [x] Confirmar a ausência de opção de custo estritamente menor antes de declarar ótimo.
+  Comparar resultados com enumeração independente em domínios pequenos.
 
 **Aceite** — Para TTL inteiro entre 1 e 1440, com custo de aumento a partir de 360,
 retornar 721. Demonstrar a falha em 720. Com teto de 700, informar inviabilidade.

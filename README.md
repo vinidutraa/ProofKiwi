@@ -3,7 +3,7 @@
 Check what a set of assumptions actually guarantees. ProofKiwi translates small
 declarative contracts into Z3 queries and returns concrete counterexamples.
 
-**0.3.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
+**0.4.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
 
 ## Try it
 
@@ -30,6 +30,55 @@ The model allows a single retry through minute 720. A record expires at its TTL.
 Reducing retention from 1440 to 360 minutes leaves a positive TTL, but a retry at
 minute 360 can arrive after expiration. Any delay from 360 through 720 is a valid
 witness. The solver need not return the earliest one.
+
+## Recover an original guarantee
+
+A retry is allowed through minute 720. A record expires exactly at its TTL.
+What is the smallest change that restores the guarantee if the TTL drops to 360?
+
+```sh
+work=$(mktemp -d)
+cp examples/store/*.json "$work/"
+printf '{"retention_minutes": 360}\n' > "$work/config.json"
+proofkiwi diff examples/store "$work"  # expected exit 1
+proofkiwi repair "$work/project.json" orders.retry_safe \
+  --allow ttl=1:1440 --protect examples/store/project.json
+```
+
+The proposed TTL is **721 minutes**, with weighted cost 361. The command leaves
+the files alone. Try `--allow ttl=1:700` to reproduce an infeasible repair.
+For machine-readable output add `--json`.
+
+### Repair semantics
+
+- Each `--allow NAME=MIN:MAX[:WEIGHT]` grants permission to vary one extracted
+  integer in an inclusive finite range. Repeat for multiple controls. The objective
+  is the sum of absolute changes from the current values, each multiplied by a
+  positive integer weight (default 1). Units come from the manifest.
+- The editable source must be unique and reachable from the selected goal.
+  Every use of its variable must explicitly depend on its binding. Editable
+  variables in declared input premises are rejected to prevent narrowing coverage.
+  Other parameters retain their current values. Boolean settings are fixed.
+- Every affected goal must hold for **all** inputs in its original domain.
+  Independent goals are outside the repair scope. The engine checks nonempty
+  domains, searches over bounded costs using quantified Z3 constraints, and
+  rechecks each candidate by looking for a violation with its parameters fixed.
+- By default the supplied manifest defines the requirements. Pass a trusted
+  `--protect PATH` to also enforce the affected goals in an earlier manifest,
+  even when the current requirements have been weakened. Both must have matching
+  configuration identifiers, files, keys, variable names, types and units.
+  The baseline uses current configuration values for fixed parameters.
+- `--max-rounds` limits search iterations (default 64). `--timeout-ms` applies
+  to individual solver queries, including independent validation and the final
+  strictly cheaper query. Neither is a wall-clock deadline for the entire command.
+
+| Repair result | Exit | Interpretation |
+| --- | --- | --- |
+| OPTIMAL | 0 | A validated candidate and an unsatisfiable strictly cheaper query. |
+| INFEASIBLE | 1 | No satisfying assignment inside the supplied ranges. |
+| INVALID / INCONSISTENT | 2 | Invalid input or an impossible affected domain. |
+| FEASIBLE | 3 | A validated candidate without a completed optimality proof. |
+| UNKNOWN | 3 | No candidate could be independently verified within the budget. |
 
 ## Compare revisions without switching branches
 
@@ -94,7 +143,7 @@ cache.retention -> cache.covers_window -> orders.retry_safe
 
 At 360 minutes the two cache-dependent goals become stale and fail rechecking.
 The tenant rule is unchanged and can reuse its previous evidence. At 721 minutes
-the goals pass again. You choose the repair manually in this version.
+the goals pass again. The repair command above can suggest this change.
 
 ### Project semantics
 
@@ -188,5 +237,5 @@ reason or counterexample fields. Unconstrained variables may receive arbitrary v
 The checker trusts the supplied model. A passing report says nothing about
 whether the implementation enforces those assumptions. Contradictory assumptions
 are rejected, but trivial guarantees and unreachable implication branches can
-still pass. Source extraction and repair are outside this release.
+still pass. Automatic extraction from application source is outside this release.
 Use trusted, small inputs. Solver timeouts do not limit parsing or total memory.

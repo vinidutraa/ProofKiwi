@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Suggest read-only repairs for bounded integer configuration parameters.
+- Minimize weighted change across affected guarantees, optionally including a trusted baseline.
+- Replay candidates independently and distinguish feasibility from proved optimality.
+
 ## 0.3.0
 
 - Compare coverage and promises across local directories and Git commits.

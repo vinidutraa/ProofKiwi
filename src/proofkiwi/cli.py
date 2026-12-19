@@ -16,12 +16,45 @@ from .comparison import compare
 from .contracts import parse_contract
 from .evidence import history
 from .project import load_project
+from .repair import Parameter, repair
 from .revisions import revision
 
-EXIT = {"VERIFIED": 0, "REFUTED": 1, "REVIEW": 1, "INVALID": 2, "INCONSISTENT": 2, "UNKNOWN": 3}
+EXIT = {
+    "OPTIMAL": 0,
+    "FEASIBLE": 3,
+    "INFEASIBLE": 1,
+    "VERIFIED": 0,
+    "REFUTED": 1,
+    "REVIEW": 1,
+    "INVALID": 2,
+    "INCONSISTENT": 2,
+    "UNKNOWN": 3,
+}
 
 
 def render(report: dict) -> None:
+    if "initial" in report:
+        print(report["goal"], report["status"], report["reason"])
+        for name, status in report["initial"].items():
+            print(" ", name, status)
+            if name in report["counterexamples"]:
+                print(
+                    "    counterexample",
+                    json.dumps(report["counterexamples"][name], sort_keys=True),
+                )
+        for name, param in report.get("parameters", {}).items():
+            print(
+                " ",
+                name,
+                param["previous"],
+                "->",
+                param["suggested"],
+                param["unit"],
+                f"({param['file']} / {param['key']})",
+            )
+        if "cost" in report:
+            print("  total cost", report["cost"])
+        return
     if "revisions" in report:
         print("Comparing", *report["revisions"], report["status"])
         for goal, change in report["results"].items():
@@ -62,6 +95,16 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
     commands = parser.add_subparsers(dest="command", required=True)
+    fix = commands.add_parser("repair", help="suggest a bounded configuration repair")
+    fix.add_argument("path", type=Path)
+    fix.add_argument("goal")
+    fix.add_argument("--allow", action="append", required=True, metavar="NAME=MIN:MAX[:WEIGHT]")
+    fix.add_argument(
+        "--protect", type=Path, help="also preserve goals from a trusted baseline project"
+    )
+    fix.add_argument("--max-rounds", type=int, default=64)
+    fix.add_argument("--timeout-ms", type=int, default=5000)
+    fix.add_argument("--json", action="store_true")
     diff = commands.add_parser("diff", help="compare Git commits or project directories")
     diff.add_argument("base")
     diff.add_argument("candidate")
@@ -101,6 +144,15 @@ def run(args: argparse.Namespace) -> dict:
         return impact(load_project(args.path), args.node)
     if not 1 <= args.timeout_ms <= 2147483647:
         raise ValueError("timeout must be between 1 and 2147483647 ms")
+    if args.command == "repair":
+        return repair(
+            load_project(args.path),
+            args.goal,
+            [Parameter.parse(v) for v in args.allow],
+            args.timeout_ms,
+            args.max_rounds,
+            protect=load_project(args.protect) if args.protect else None,
+        )
     if args.command == "diff":
         renames = {}
         for item in args.rename:
