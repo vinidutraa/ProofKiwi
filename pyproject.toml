@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proofkiwi"
+version = "0.1.0"
+description = "Check logical guarantees under explicit assumptions with Z3"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["z3-solver>=4.13,<5"]
+
+[project.scripts]
+proofkiwi = "proofkiwi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "C4"]

@@ -1,0 +1,12 @@
+{
+  "name": "Cache retention",
+  "variables": {"delay": "int", "ttl": "int"},
+  "assumptions": {
+    "retry_window": "1 <= delay <= 720",
+    "retention": "ttl == 1440"
+  },
+  "guarantees": {
+    "record_still_present": "delay < ttl",
+    "valid_ttl": "ttl > 0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Tenant isolation (illustrative policy)",
+  "variables": {"owner": "int", "tenant": "int", "active": "bool", "allow": "bool"},
+  "assumptions": {"policy": "allow == (active and tenant == owner)"},
+  "guarantees": {
+    "isolation": "not allow or tenant == owner",
+    "active_only": "not allow or active"
+  }
+}

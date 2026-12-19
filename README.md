@@ -1,0 +1,90 @@
+# ProofKiwi
+
+Check what a set of assumptions actually guarantees. ProofKiwi translates small
+declarative contracts into Z3 queries and returns concrete counterexamples.
+
+**0.1.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
+
+## Try it
+
+From this checkout on macOS or Linux:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+proofkiwi check examples/cache.json
+proofkiwi check examples/cache-regression.json
+```
+
+The second check intentionally exits with code 1. One possible result:
+
+```text
+Cache retention  REFUTED
+  REFUTED    record_still_present
+    counterexample {"delay": 360, "ttl": 360}
+  VERIFIED   valid_ttl
+```
+
+The model allows a single retry through minute 720. A record expires at its TTL.
+Reducing retention from 1440 to 360 minutes leaves a positive TTL, but a retry at
+minute 360 can arrive after expiration. Any delay from 360 through 720 is a valid
+witness. The solver need not return the earliest one.
+
+## Contract format
+
+```json
+{
+  "name": "Cache retention",
+  "variables": {"delay": "int", "ttl": "int"},
+  "assumptions": {
+    "retry_window": "1 <= delay <= 720",
+    "retention": "ttl == 1440"
+  },
+  "guarantees": {
+    "record_still_present": "delay < ttl",
+    "valid_ttl": "ttl > 0"
+  }
+}
+```
+
+All four fields are required. Use unique ASCII identifiers (letters, digits and
+underscores, no initial digit or Python keyword). An empty assumptions object means
+true. Provide at least one guarantee. See also [a tenant policy](examples/tenant.json).
+
+Expressions follow Python precedence. Supported terms are mathematical integers,
+`True`, `False`, declared variables, parentheses, `+`, subtraction, unary minus,
+`and`, `or`, `not`, `==`, `!=`, `<`, `<=`, `>`, `>=` and comparison chains.
+Use `not a or b` for implication. Every complete expression must be boolean.
+The parser translates an allowlist of syntax nodes. Calls, attributes, comments,
+implicit type coercion, floats and arbitrary Python execution are excluded.
+
+## Results and automation
+
+```sh
+proofkiwi check examples/tenant.json --json --timeout-ms 5000
+python -m unittest discover -s tests -v
+```
+
+First check satisfiability of all assumptions A. Then check A AND NOT G for
+each guarantee G independently. A satisfiable query gives a witness. An
+unsatisfiable query establishes the implication under A.
+
+| Exit | Status | Meaning |
+| --- | --- | --- |
+| 0 | VERIFIED | Every guarantee follows from the supplied assumptions. |
+| 1 | REFUTED | A witness contradicts at least one guarantee. |
+| 2 | INCONSISTENT / INVALID | Contradictory assumptions or input error. |
+| 3 | UNKNOWN | A solver query was inconclusive. Inspect individual results. |
+
+For mixed results UNKNOWN takes precedence over REFUTED. The timeout is per
+query. JSON contains contract, status, results keyed by guarantee, and optional
+reason or counterexample fields. Unconstrained variables may receive arbitrary values.
+
+## Scope
+
+The checker trusts the supplied model. A passing report says nothing about
+whether the implementation enforces those assumptions. Contradictory assumptions
+are rejected, but trivial guarantees and unreachable implication branches can
+still pass. There is no source extraction, automatic Git comparison or repair yet.
+Use trusted, small inputs. Solver timeouts do not limit parsing or total memory.
