@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,6 +21,10 @@ class Project:
     formulas: dict[str, z3.BoolRef]
     origins: dict[str, dict]
     graph: Graph
+
+    @property
+    def goals(self) -> set[str]:
+        return {name for name, origin in self.origins.items() if origin["kind"] == "goal"}
 
     def obligation(self, goal: str) -> Contract:
         """Expand the full premise closure so no unproved lemma becomes an axiom."""
@@ -47,6 +52,18 @@ def fields(value: object, keys: set[str], where: str) -> None:
 
 def load_project(path: Path) -> Project:
     data = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique_fields)
+    root = path.resolve().parent
+
+    def read(name: str) -> str:
+        source = (root / name).resolve()
+        if not source.is_relative_to(root) or source.suffix != ".json":
+            raise ValueError(f"{name}: expected JSON inside the project")
+        return source.read_text(encoding="utf8")
+
+    return compile_project(data, path.name, read)
+
+
+def compile_project(data: dict, filename: str, read: Callable[[str], str]) -> Project:
     fields(data, {"schema", "name", "variables", "premises", "goals"}, "project")
     if data["schema"] != "proofkiwi/1":
         raise ValueError("unsupported project schema")
@@ -55,7 +72,6 @@ def load_project(path: Path) -> Project:
         raise ValueError("expected premises and a nonempty goals object")
     if premises.keys() & goals.keys():
         raise ValueError("a goal cannot also be a premise")
-    root = path.resolve().parent
     configs = {}
     origins = {}
     edges = {}
@@ -64,18 +80,14 @@ def load_project(path: Path) -> Project:
         qualified(name)
         if isinstance(item, str):
             expressions[name] = item
-            origins[name] = {"kind": "declared", "file": path.name, "key": name}
+            origins[name] = {"kind": "declared", "file": filename, "key": name}
         else:
             fields(item, {"file", "key", "variable", "unit"}, name)
             if not all(isinstance(v, str) and v.strip() for v in item.values()):
                 raise ValueError(f"{name}: source fields must be nonempty strings")
-            source = (root / item["file"]).resolve()
-            if not source.is_relative_to(root) or source.suffix != ".json":
-                raise ValueError(f"{name}: expected JSON inside the project")
+            source = item["file"]
             if source not in configs:
-                configs[source] = json.loads(
-                    source.read_text(encoding="utf8"), object_pairs_hook=unique_fields
-                )
+                configs[source] = json.loads(read(source), object_pairs_hook=unique_fields)
             config = configs[source]
             key = item["key"]
             if not isinstance(config, dict) or type(config.get(key)) not in (int, bool):
@@ -97,7 +109,7 @@ def load_project(path: Path) -> Project:
             raise ValueError(f"{name}: duplicate requirement")
         edges[name] = tuple(sorted(needs))
         expressions[name] = item["claim"]
-        origins[name] = {"kind": "goal", "file": path.name, "key": name}
+        origins[name] = {"kind": "goal", "file": filename, "key": name}
 
     graph = Graph.build(edges)
     contract = compile_contract(

@@ -3,7 +3,7 @@
 Check what a set of assumptions actually guarantees. ProofKiwi translates small
 declarative contracts into Z3 queries and returns concrete counterexamples.
 
-**0.2.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
+**0.3.0 · local release** — Python 3.9+, no API key. [Roadmap (pt-BR)](ROADMAP.md)
 
 ## Try it
 
@@ -30,6 +30,38 @@ The model allows a single retry through minute 720. A record expires at its TTL.
 Reducing retention from 1440 to 360 minutes leaves a positive TTL, but a retry at
 minute 360 can arrive after expiration. Any delay from 360 through 720 is a valid
 witness. The solver need not return the earliest one.
+
+## Compare revisions without switching branches
+
+```sh
+proofkiwi diff v0.2.0 HEAD --project examples/store/project.json
+proofkiwi diff examples/store examples/store --json
+```
+
+Each side accepts a Git revision or a directory. Run Git comparisons from the
+repository root. Prefix a ref with `git:` if it also names a directory.
+The default manifest is `project.json`. For renamed variables, repeat
+`--rename OLD=NEW`. Goal identifiers are stable. Renaming a goal appears as a
+removal and an addition. Git inputs are read from commit objects without checkout.
+Only the project schema supports this operation.
+
+For each shared goal, the report separates three questions.
+
+1. **Domain** compares the declared premise sets in both directions. An
+   `old_only` assignment identifies an input that lost coverage.
+2. **Claim** compares the two promises over the shared domain, leaving configuration
+   parameters symbolic. A `new_only` witness shows a behavior the new promise permits
+   that the old one ruled out. It need not occur under the deployed configuration.
+3. **Concrete checks** test each revision separately and replay the original domain
+   and promise under the new configuration. A null counterexample means no violation
+   was found by a conclusive solver check. An empty object is a valid witness.
+
+The JSON includes revision IDs and premise origins. Loss of coverage, a weaker
+promise, a failed replay, candidate failure or removal exits 1. Additions, missing
+symbol mappings, incompatible types or units, disjoint domains and baseline-only
+failures need review (also 1). Invalid inputs and inconsistent contexts exit 2.
+Inconclusive solver results exit 3. Use a full check on the original manifest to
+investigate a baseline failure.
 
 ## Track a change across modules
 
@@ -156,5 +188,5 @@ reason or counterexample fields. Unconstrained variables may receive arbitrary v
 The checker trusts the supplied model. A passing report says nothing about
 whether the implementation enforces those assumptions. Contradictory assumptions
 are rejected, but trivial guarantees and unreachable implication branches can
-still pass. There is no source extraction, automatic Git comparison or repair yet.
+still pass. Source extraction and repair are outside this release.
 Use trusted, small inputs. Solver timeouts do not limit parsing or total memory.

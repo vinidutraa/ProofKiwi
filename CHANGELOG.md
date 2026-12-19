@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Compare coverage and promises across local directories and Git commits.
+- Replay the original goal under new configuration with source-linked witnesses.
+- Require explicit variable mappings and flag removal, incompatibility and ambiguity.
+
 ## 0.2.0
 
 - Track declared premises and configuration across modules with GhostPremise.

@@ -12,14 +12,24 @@ import z3
 
 from .analysis import explain, impact, verify_project
 from .checker import check
+from .comparison import compare
 from .contracts import parse_contract
 from .evidence import history
 from .project import load_project
+from .revisions import revision
 
-EXIT = {"VERIFIED": 0, "REFUTED": 1, "INVALID": 2, "INCONSISTENT": 2, "UNKNOWN": 3}
+EXIT = {"VERIFIED": 0, "REFUTED": 1, "REVIEW": 1, "INVALID": 2, "INCONSISTENT": 2, "UNKNOWN": 3}
 
 
 def render(report: dict) -> None:
+    if "revisions" in report:
+        print("Comparing", *report["revisions"], report["status"])
+        for goal, change in report["results"].items():
+            print(" ", goal, change["status"], change.get("reason", ""))
+            for key in ("domain", "claim", "counterexamples"):
+                if key in change:
+                    print("   ", key, json.dumps(change[key], sort_keys=True))
+        return
     if "history" in report:
         print(report["goal"], "(oldest first)")
         for entry in report["history"]:
@@ -52,6 +62,13 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
     commands = parser.add_subparsers(dest="command", required=True)
+    diff = commands.add_parser("diff", help="compare Git commits or project directories")
+    diff.add_argument("base")
+    diff.add_argument("candidate")
+    diff.add_argument("--project", default="project.json", help="relative manifest path")
+    diff.add_argument("--rename", action="append", default=[], metavar="OLD=NEW")
+    diff.add_argument("--timeout-ms", type=int, default=5000)
+    diff.add_argument("--json", action="store_true")
     for name, help_text in [
         ("history", "show recent local verdicts for a goal"),
         ("check", "verify a single JSON contract"),
@@ -84,6 +101,17 @@ def run(args: argparse.Namespace) -> dict:
         return impact(load_project(args.path), args.node)
     if not 1 <= args.timeout_ms <= 2147483647:
         raise ValueError("timeout must be between 1 and 2147483647 ms")
+    if args.command == "diff":
+        renames = {}
+        for item in args.rename:
+            old, _, new = item.partition("=")
+            if not old or not new or old in renames:
+                raise ValueError("expected a unique OLD=NEW mapping")
+            renames[old] = new
+        base, before = revision(args.base, args.project)
+        candidate, after = revision(args.candidate, args.project)
+        report = compare(before, after, renames, args.timeout_ms)
+        return dict(report, revisions=[base, candidate])
     if args.command == "check":
         return check(parse_contract(args.path.read_text(encoding="utf-8")), args.timeout_ms)
     if args.command == "explain":
@@ -97,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         report = run(args)
     except (OSError, ValueError, RecursionError, z3.Z3Exception) as exc:
         report = {
-            "contract": str(args.path),
+            "contract": str(getattr(args, "path", args.command)),
             "status": "INVALID",
             "results": {},
             "reason": str(exc),

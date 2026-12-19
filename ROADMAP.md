@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 e 0.2 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.3 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -12,7 +12,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 |---|---|---|
 | 0.1 | Verificar um contrato e produzir um contraexemplo | Concluída localmente |
 | 0.2 | Explicar dependências e invalidar evidências | Concluída localmente |
-| 0.3 | Comparar contratos de duas revisões | Planejada |
+| 0.3 | Comparar contratos de duas revisões | Concluída localmente |
 | 0.4 | Recuperar garantias por ajustes permitidos | Planejada |
 | 0.5 | Proteger a referência aprovada | Planejada |
 | 0.6 | Revisar pull requests no GitHub | Planejada |
@@ -78,7 +78,7 @@ e arquivo de evidências truncado.
 
 ## v0.3 · Diferenças semânticas entre commits
 
-**Uso planejado** — `proofkiwi diff main HEAD` e comparação de dois diretórios locais.
+**Uso** — `proofkiwi diff main HEAD --project examples/store/project.json` e comparação de dois diretórios locais.
 
 - Ler arquivos de cada revisão sem trocar a branch nem executar o código do projeto.
   Registrar os dois commits e exigir um mapeamento explícito de símbolos renomeados.
