@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "proofkiwi"
-version = "0.8.0"
+version = "0.9.0"
 description = "Check logical guarantees under explicit assumptions with Z3"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["z3-solver>=4.13,<5"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.30,<2", "jsonschema>=4.20,<5", "anyio>=4,<5"]
 
 [project.scripts]
 proofkiwi = "proofkiwi.cli:main"

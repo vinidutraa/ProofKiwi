@@ -112,6 +112,8 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
     commands = parser.add_subparsers(dest="command", required=True)
+    server = commands.add_parser("mcp", help="serve read-only Git queries over stdio")
+    server.add_argument("--root", type=Path, required=True)
     pr = commands.add_parser("review", help="generate a public Git review summary")
     pr.add_argument("--base", required=True)
     pr.add_argument("--head", default="HEAD")
@@ -226,6 +228,13 @@ def run(args: argparse.Namespace) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
+    if args.command == "mcp":
+        try:
+            from .mcp_server import serve
+        except ImportError:
+            print("Install proofkiwi[mcp] on Python 3.10+ to start the server", file=sys.stderr)
+            return 2
+        return serve(args.root)
     if args.command == "review":
         report = review(
             args.base, args.head, args.project, args.mode, args.timeout_ms, args.show

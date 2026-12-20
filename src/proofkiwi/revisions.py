@@ -46,6 +46,15 @@ def revision(source: str, manifest: str) -> tuple[str, Project]:
     ref = source.removeprefix("git:")
     commit = resolve(ref)
 
+    read = git_reader(commit)
+    data = json.loads(read(relative), object_pairs_hook=unique_fields)
+    return commit, compile_project(
+        data, relative.name, lambda name: read(relative.parent / name)
+    )
+
+
+def git_reader(commit: str):
+    """Share a single byte budget across all input files for one model."""
     budget = 4 * 1024 * 1024
 
     def read(path: PurePosixPath) -> str:
@@ -61,7 +70,4 @@ def revision(source: str, manifest: str) -> tuple[str, Project]:
             raise ValueError("Git project exceeds 4 MiB input budget")
         return git("cat-file", "blob", oid)
 
-    data = json.loads(read(relative), object_pairs_hook=unique_fields)
-    return commit, compile_project(
-        data, relative.name, lambda name: read(relative.parent / name)
-    )
+    return read

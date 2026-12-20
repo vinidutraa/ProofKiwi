@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Serve five read-only MCP tools against an immutable Git snapshot over stdio.
+- Isolate queries in cancellable workers with input, output and time limits.
+- Test the official client, concurrent sessions and archived upstream observations.
+
 ## 0.8.0
 
 - Add a portable ProofKiwi skill for Codex and Claude Code with a read-only JSON guard.

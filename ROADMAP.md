@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.8 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.9 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -18,7 +18,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.6 | Revisar pull requests no GitHub | Concluída |
 | 0.7 | Publicar avaliação reproduzível | Concluída |
 | 0.8 | Integrar agentes por uma skill | Concluída |
-| 0.9 | Expor consultas por MCP | Planejada |
+| 0.9 | Expor consultas por MCP | Concluída |
 | 1.0 | Verificar funções de um subconjunto explícito de Python | Planejada |
 
 ## Caso de referência
@@ -190,14 +190,14 @@ prompts a modelos externos.
 
 ## v0.9 · Servidor MCP local
 
-**Entrega** — Adaptador por entrada e saída padrão que reutiliza o mesmo núcleo da CLI.
+**Entrega** — [Adaptador MCP](docs/mcp.md) por entrada e saída padrão que reutiliza o mesmo núcleo da CLI.
 
-- Expor consultas de contratos, impacto, verificação, diferenças e sugestões de reparo
+- [x] Expor consultas de contratos, impacto, verificação, diferenças e sugestões de reparo
   com esquemas de entrada e saída versionados.
-- Limitar leitura à raiz autorizada, inclusive com links simbólicos. Impor limites de
+- [x] Limitar leitura à raiz autorizada, inclusive com links simbólicos. Impor limites de
   recursos, tamanho da resposta e cancelamento. Manter operações somente de leitura.
-- Separar diagnósticos do protocolo e omitir conteúdo de arquivos das mensagens de erro.
-- Criar testes de paridade com a CLI, clientes simultâneos, encerramento e retomada.
+- [x] Separar diagnósticos do protocolo e omitir conteúdo de arquivos das mensagens de erro.
+- [x] Criar testes de paridade com a CLI, clientes simultâneos, encerramento e retomada.
 
 **Aceite** — Solicitações equivalentes retornam os mesmos vereditos e testemunhas
 válidas. Rejeitar caminhos externos e revisões inválidas. Nenhuma ferramenta pode

@@ -63,6 +63,19 @@ def verify_project(path: Path, timeout_ms: int, incremental: bool = False) -> di
     if lock == path:
         raise ValueError("project and lock paths must differ")
     previous = read_lock(lock)
+    report = verify_model(
+        project, timeout_ms, previous=previous, state=state, incremental=incremental
+    )
+    save_lock(lock, state)
+    return report
+
+
+def verify_model(
+    project: Project, timeout_ms: int, *, previous=None, state=None, incremental=False
+) -> dict:
+    """Verify a parsed model, with no filesystem access or implicit cache reuse."""
+    previous = previous or {}
+    state = snapshot(project) if state is None else state
     nodes = state["nodes"]
     results = {}
     for name in project.graph.order:
@@ -82,7 +95,6 @@ def verify_project(path: Path, timeout_ms: int, incremental: bool = False) -> di
                 result["previous_evidence"] = "STALE"
         results[name] = result
         record_verdict(nodes[name], old or {}, result["status"])
-    save_lock(lock, state)
     statuses = {item["status"] for item in results.values()}
     status = next(
         s for s in ("INCONSISTENT", "UNKNOWN", "REFUTED", "VERIFIED") if s in statuses

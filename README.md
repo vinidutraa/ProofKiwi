@@ -12,6 +12,7 @@
   <a href="#find-the-regression">Walkthrough</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="docs/agents.md">Agent skill</a> ·
+  <a href="docs/mcp.md">MCP</a> ·
   <a href="docs/github-actions.md">GitHub Actions</a> ·
   <a href="docs/reference.md">CLI reference</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -175,6 +176,19 @@ In Claude Code, start it with `/proofkiwi`.
 The skill reports declared assumptions and checks the CLI verdict. Missing
 coverage, stale evidence and inconclusive checks stay visible. Approval
 remains with the reviewer.
+
+### Connect an MCP client
+
+The [local MCP server](docs/mcp.md) lets a client verify committed contracts,
+trace dependencies, compare revisions and request a repair. It reads a fixed
+Git snapshot and never writes evidence or approves a change.
+
+```sh
+python -m pip install '.[mcp]'
+python -I -m proofkiwi mcp --root "$PWD"
+```
+
+Use Python 3.10+ on macOS or Linux for this optional integration.
 
 ## How it works
 
