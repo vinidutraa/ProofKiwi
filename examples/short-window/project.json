@@ -1,0 +1,16 @@
+{
+  "schema": "proofkiwi/1",
+  "name": "Store",
+  "variables": {"delay": "int", "ttl": "int", "active": "bool", "allow": "bool"},
+  "premises": {
+    "cache.retention": {"file": "config.json", "key": "retention_minutes", "variable": "ttl", "unit": "minutes"},
+    "client.window": "1 <= delay <= 359",
+    "client.positive": "delay > 0",
+    "tenant.policy": "allow == active"
+  },
+  "goals": {
+    "cache.covers_window": {"claim": "ttl > 359", "requires": ["cache.retention"]},
+    "orders.retry_safe": {"claim": "delay < ttl", "requires": ["cache.covers_window", "client.window", "client.positive"]},
+    "tenant.active_only": {"claim": "not allow or active", "requires": ["tenant.policy"]}
+  }
+}
