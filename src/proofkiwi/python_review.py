@@ -92,7 +92,9 @@ def check_target(target: Target, before, after, timeout_ms: int, show: list[str]
     except INPUT_ERRORS:
         # Includes removed definitions, symlinks, duplicate names and invalid syntax.
         return dict(item, status="UNAVAILABLE")
-    if ast.dump(original) == ast.dump(current):
+    unchanged = ast.dump(original) == ast.dump(current)
+    helpers = baseline.get("helpers", [])
+    if unchanged and (not helpers or ast.dump(source) == ast.dump(candidate)):
         return dict(item, status="UNCHANGED")
     # A keyword-based contract alone cannot detect reordered positional arguments.
     signature_changed = ast.dump(original.args) != ast.dump(current.args) or (
@@ -100,6 +102,14 @@ def check_target(target: Target, before, after, timeout_ms: int, show: list[str]
         != (ast.dump(current.returns) if current.returns else None)
     )
     result = prove(candidate, path, name, contract, timeout_ms)
+    if unchanged:
+        # Recheck bindings even when helper bodies look identical. A new
+        # module-level assignment can invalidate lexical call resolution.
+        if result["status"] == "VERIFIED" and all(
+            ast.dump(select(source, h)) == ast.dump(select(candidate, h)) for h in helpers
+        ):
+            return dict(item, status="UNCHANGED")
+        item["dependency_changed"] = True
     item.update(
         status=result["status"], line=current.lineno, signature_changed=signature_changed
     )
@@ -179,6 +189,8 @@ def markdown(report: dict) -> str:
         for item in report["findings"]:
             path = item["source"] + (f":{item['line']}" if "line" in item else "")
             outcome = item["status"]
+            if item.get("dependency_changed"):
+                outcome += ", helper changed"
             if item.get("signature_changed"):
                 outcome += ", signature changed"
             witness = "—"

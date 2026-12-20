@@ -13,7 +13,7 @@ git config commit.gpgSign false
 git config core.hooksPath /dev/null
 mkdir -p .proofkiwi examples/python
 cp "$root/.proofkiwi/functions.json" .proofkiwi/
-cp "$root"/examples/python/{retry,rounding}.{py,json} examples/python/
+cp "$root"/examples/python/{retry,rounding,delivery}.{py,json} examples/python/
 git add -f .proofkiwi examples/python
 git commit -qm 'Register the baseline functions'
 sed 's/return delay < ttl/return delay <= ttl/' "$root/examples/python/retry.py" > examples/python/retry.py

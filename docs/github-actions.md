@@ -37,7 +37,9 @@ bash examples/github/python-demo.sh
    Each target must verify there. An invalid baseline fails even in advisory mode.
 2. The checker compares the selected definitions as Python syntax trees.
    Comments, whitespace and line shifts are ignored. Docstring changes trigger a
-   check. Other functions in the file and unregistered files have no coverage.
+   check. A change to a [local helper](python.md#local-helpers) triggers a new proof
+   of its registered caller, even when the caller text is identical. Findings
+   can include `dependency_changed`. Unrelated definitions are outside scope.
 3. Each changed definition must prove the same postconditions. Deletions,
    ambiguous definitions, signature changes, unsupported bodies and edits to
    protected policy, the registry or any bound contract block enforcement.

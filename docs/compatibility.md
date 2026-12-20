@@ -7,8 +7,8 @@ Create a virtual environment first. These commands build the reviewed Git
 tag into a local wheel and install it with its dependencies.
 
 ```sh
-python -m pip wheel --wheel-dir wheels 'proofkiwi @ git+https://github.com/vinidutraa/ProofKiwi.git@v1.2.0'
-python -m pip install --no-index --find-links wheels proofkiwi==1.2.0
+python -m pip wheel --wheel-dir wheels 'proofkiwi @ git+https://github.com/vinidutraa/ProofKiwi.git@v1.3.0'
+python -m pip install --no-index --find-links wheels proofkiwi==1.3.0
 proofkiwi --version
 ```
 

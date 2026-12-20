@@ -21,7 +21,7 @@ The original tables were generated at tag `v0.7.0` with the same command
 and `--out benchmarks/results`. Later releases can replay the same inputs.
 Timing varies. Each probe installs the exact Git commit in a temporary Python
 environment and checks the installed commit ID. Runtime dependencies for
-[HTTPX](httpx.txt) and [Qinzora](qinzora.txt) are pinned. Cachetools has none.
+[HTTPX](httpx.txt) and the rate-limit probe are pinned. Cachetools has none.
 This command downloads, builds and runs third-party code. Use a disposable
 machine without credentials. Environment isolation does not sandbox that code.
 
@@ -57,8 +57,7 @@ predicate recognizes every 3xx status. That changes 195 of 1,000 answers.
 The new API separates redirect classification from `has_redirect_location`.
 No HTTP requests are made by the probe.
 
-**[Qinzora · rate limit policy](https://github.com/vinidutraa/qinzora/blob/8dab15003a180089a4b79f12c37e488a30c70f08/docs/policies.md#rate-limiting).**
-Run [evaluate](https://github.com/vinidutraa/qinzora/blob/8dab15003a180089a4b79f12c37e488a30c70f08/src/qinzora/engine.py)
+**Rate-limit policy.** Run the [pinned evaluation](studies.py)
 with 0–4 previous attempts, thresholds 1–4, six ages, two subject matches
 and two service matches. One route, a wildcard policy and a 10-second window
 are fixed. All previous attempts in a sample share a timestamp and subject.
@@ -126,8 +125,7 @@ downloaded code. Results go to `benchmarks/local/python.json`.
 For CPython's pure Python definition, replacing `a < b` with `a <= b` produces
 an equality witness on line 29. The original source remains unchanged.
 The test concerns the Python body even if a runtime uses a native replacement.
-[Qinzora's matches function](https://github.com/vinidutraa/qinzora/blob/8dab15003a180089a4b79f12c37e488a30c70f08/src/qinzora/engine.py#L9)
-is the 37th case. Its domain objects correctly produce `UNSUPPORTED`.
+A separate negative control is the 37th case. Its domain objects correctly produce `UNSUPPORTED`.
 These hand-selected functions and injected changes exercise the boundary of
 the supported syntax. They do not measure general Python bug prevalence.
 
@@ -164,3 +162,17 @@ These are local replays, with no pull requests sent upstream.
 
 Compare `benchmarks/local/python-reviews.json` with the [published findings](results/python-reviews-1.2.json).
 The report keeps upstream identifiers and omits temporary commit IDs.
+
+## Helper-only changes
+
+```sh
+python -m benchmarks.composition
+```
+
+This runner appends one synthetic caller to each selected source, registers
+only that caller and changes only its helper in a temporary Git history.
+The five helpers are CPython's `isleap`, `_is_leap`, `_cmp`, `_days_before_year`
+and Tomli's `is_unicode_scalar_value`. Each has one equivalent rewrite and
+one synthetic regression. The CLI must identify a dependency change in both
+cases. Compare `benchmarks/local/composition.json` with the
+[published findings](results/composition-1.3.json).

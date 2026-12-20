@@ -116,8 +116,9 @@ def cases():
         )
 
 
-def make_contract(name, params, predicate):
-    result_type = "int" if name in {"_cmp", "_days_before_year"} else "bool"
+def make_contract(name, params, predicate, *, result_type=None):
+    if result_type is None:
+        result_type = "int" if name in {"_cmp", "_days_before_year"} else "bool"
     return json.dumps(
         {
             "name": name,

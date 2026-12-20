@@ -61,14 +61,16 @@ def compare(root, base, candidate, expected):
     return {"verdict": report["status"], "findings": report["findings"]}
 
 
-def experiment(repo, targets, variants):
+def experiment(repo, targets, variants, *, result_type=None):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         git(root, "init", "-q")
         entries = []
         for _, name, params, predicate, *_ in targets:
             contract = name + ".json"
-            (root / contract).write_text(make_contract(name, params, predicate))
+            (root / contract).write_text(
+                make_contract(name, params, predicate, result_type=result_type)
+            )
             entries.append({"source": "target.py", "function": name, "contract": contract})
         path = root / ".proofkiwi/functions.json"
         path.parent.mkdir()

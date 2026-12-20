@@ -3,6 +3,7 @@
   "functions": [
     {"source": "examples/python/retry.py", "function": "present", "contract": "examples/python/retry.json"},
     {"source": "examples/python/retry.py", "function": "remaining", "contract": "examples/python/retry.json"},
-    {"source": "examples/python/rounding.py", "function": "blocks", "contract": "examples/python/rounding.json"}
+    {"source": "examples/python/rounding.py", "function": "blocks", "contract": "examples/python/rounding.json"},
+    {"source": "examples/python/delivery.py", "function": "free_delivery", "contract": "examples/python/delivery.json"}
   ]
 }

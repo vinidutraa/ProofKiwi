@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Prove direct calls to same-module helpers by composing their return paths.
+- Recheck registered callers after transitive helper changes, including rebindings.
+- Add a [delivery example](examples/python/delivery.py) and [ten helper-only Git reviews](benchmarks/results/composition-1.3.json).
+
 ## 1.2.0
 
 - Add `review-python` and a [function registry](.proofkiwi/functions.json) for Git-based Python reviews.

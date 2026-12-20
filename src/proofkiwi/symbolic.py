@@ -103,14 +103,18 @@ def signature(node, method, symbols):
     return {a.arg: symbols[a.arg] for a in args}
 
 
-def expression(node, state):
+def expression(node, state, call):
     try:
-        return translate(node, state.names)
+        return translate(node, state.names, call=call)
+    except Unsupported:
+        raise
     except ValueError as exc:
         raise Unsupported(node, str(exc)) from exc
 
 
-def paths(node: ast.FunctionDef, inputs: dict, output: z3.ExprRef) -> list[Return]:
+def paths(
+    node: ast.FunctionDef, inputs: dict, output: z3.ExprRef | None, *, call=None
+) -> list[Return]:
     """Check even infeasible syntactic branches. Never silently prune unsupported code."""
     if sum(1 for _ in ast.walk(node)) > 1024:
         raise Unsupported(node, "Function exceeds 1024 AST nodes")
@@ -132,7 +136,7 @@ def paths(node: ast.FunctionDef, inputs: dict, output: z3.ExprRef) -> list[Retur
                 else:
                     raise Unsupported(stmt, f"Unsupported statement: {type(stmt).__name__}")
                 lines += tuple(n.lineno for n in ast.walk(expr) if isinstance(n, ast.Compare))
-                value = expression(expr, state)
+                value = expression(expr, state, call)
                 if isinstance(stmt, ast.If):
                     forks += 1
                     if forks >= 128:
@@ -162,7 +166,12 @@ def paths(node: ast.FunctionDef, inputs: dict, output: z3.ExprRef) -> list[Retur
                         )
                     )
                 else:
-                    if output.sort() != value.sort():
+                    expected = (
+                        output
+                        if output is not None
+                        else (returns[0].value if returns else value)
+                    )
+                    if expected.sort() != value.sort():
                         raise Unsupported(stmt, "Return type mismatch")
                     returns.append(
                         Return(

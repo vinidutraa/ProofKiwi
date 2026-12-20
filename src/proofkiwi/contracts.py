@@ -88,9 +88,12 @@ def arithmetic(node: ast.BinOp, left, right):
     raise ValueError(f"unsupported operator: {type(node.op).__name__}")
 
 
-def translate(node: ast.AST, variables: dict[str, z3.ExprRef]) -> z3.ExprRef:
+def translate(node: ast.AST, variables: dict[str, z3.ExprRef], *, call=None) -> z3.ExprRef:
     def child(item):
-        return translate(item, variables)
+        return translate(item, variables, call=call)
+
+    if isinstance(node, ast.Call) and call is not None:
+        return call(node, child)
 
     if isinstance(node, ast.Name):
         if node.id not in variables:

@@ -1,0 +1,6 @@
+{
+  "name": "Free delivery",
+  "variables": {"subtotal": "int", "discount": "int", "result": "bool"},
+  "assumptions": {"valid_cart": "subtotal >= 0 and discount >= 0"},
+  "guarantees": {"threshold": "result == (subtotal - discount >= 5000)"}
+}

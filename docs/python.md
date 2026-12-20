@@ -49,11 +49,33 @@ can still pass. Review the assumptions and the strength of the claim.
 Each condition must be boolean. Both operands of a boolean operation must
 be boolean. Every syntactic path must return, with no reads before assignment.
 Every branch is translated, including branches excluded by assumptions.
-No truncation or loop unrolling is used. Unsupported syntax includes calls,
+No truncation or loop unrolling is used. Unsupported syntax includes dynamic and external calls,
 recursion, loops, floats, attributes, indexing, comprehensions, mutation of
 objects, arbitrary decorators, exceptions, default parameters and generators.
 Limits are 1 MiB of UTF-8 source, 1,024 AST nodes per target and 128 paths.
 Use a Python interpreter that understands the syntax of the entire module.
+
+## Local helpers
+
+```sh
+proofkiwi prove examples/python/delivery.py examples/python/delivery.json --function free_delivery --json
+```
+
+A call like `qualifies(net(subtotal, discount))` resolves to unique, synchronous
+top-level definitions in the same file. Each positional argument is translated
+in the caller's scope. ProofKiwi binds those values to fresh local environments,
+checks annotations and merges all helper returns into conditional expressions.
+The caller must meet its guarantee using the actual helper bodies. No separate
+helper postcondition is assumed. Helpers may have unannotated parameters if
+the caller supplies typed values.
+
+Only direct positional calls are supported. Recursion, decorators on helpers,
+keyword or unpacked arguments, ambiguous names and external calls are rejected.
+The checker permits eight nested helper levels and 128 total expansions across
+symbolic paths. It assumes ordinary lexical bindings, without runtime patching.
+JSON contracts remain call-free. The optional `helpers` field lists transitive
+dependencies. The witness trace reports statement branches and the return
+line in the selected function. It does not trace helper internals.
 
 ## Integer arithmetic
 

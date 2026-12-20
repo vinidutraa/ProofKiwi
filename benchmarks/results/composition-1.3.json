@@ -1,0 +1,177 @@
+[
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 811,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "helper": "isleap",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/calendar.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 812,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "helper": "isleap",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/calendar.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 2648,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "helper": "_is_leap",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 2649,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "helper": "_is_leap",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 2648,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "helper": "_cmp",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 2649,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "helper": "_cmp",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 2648,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "helper": "_days_before_year",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 2649,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "helper": "_days_before_year",
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 804,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "helper": "is_unicode_scalar_value",
+    "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "dependency_changed": true,
+        "function": "reviewed",
+        "line": 805,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "helper": "is_unicode_scalar_value",
+    "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  }
+]

@@ -10,8 +10,9 @@ import z3
 from z3.z3util import get_vars
 
 from .checker import check
+from .composition import Composition
 from .contracts import parse_contract
-from .symbolic import Unsupported, paths, select, signature
+from .symbolic import Unsupported, select, signature
 
 
 def parse_source(source: str, filename: str) -> ast.Module:
@@ -45,7 +46,10 @@ def prove(
             raise ValueError("Preconditions cannot constrain result")
         if not all(uses_output(term) for term in model.guarantees.values()):
             raise ValueError("Each postcondition must reference result")
-        branches = paths(node, inputs, output)
+        composition = Composition(tree)
+        branches = composition.expand(node, inputs, output)
+        if composition.helpers:
+            metadata["helpers"] = sorted(composition.helpers)
         relation = z3.Or(*[z3.And(p.state.condition, output == p.value) for p in branches])
         bound = replace(model, assumptions={**model.assumptions, "$return": relation})
         report = check(bound, timeout_ms)

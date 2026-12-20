@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 1.2 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
+As versões 0.1 a 1.3 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
 
@@ -21,6 +21,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 1.0 | Verificar funções de um subconjunto explícito de Python | Concluída |
 | 1.1 | Modelar aritmética inteira e reduzir falsos positivos | Concluída |
 | 1.2 | Verificar funções cadastradas em pull requests | Concluída |
+| 1.3 | Verificar funções que chamam auxiliares locais | Concluída |
 
 ## Caso de referência
 
@@ -243,6 +244,13 @@ instalado passam nos ambientes publicados.
 - [x] Gerar resumo e JSON com valores ocultos por padrão no GitHub Actions.
 - [x] Comparar revisões reais do HTTPX e alterações controladas em funções
   de CPython, HTTPX e Tomli em repositórios temporários.
+
+## 1.3 · Composição de funções
+
+- [x] Compor retornos simbólicos de auxiliares locais com argumentos posicionais.
+- [x] Reavaliar funções cadastradas quando uma dependência indireta mudar.
+- [x] Recusar recursão e resolução ambígua. Testar mudanças isoladas em cinco
+  funções de código aberto com chamadas sintéticas.
 
 ## Critérios transversais
 
