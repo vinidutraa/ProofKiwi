@@ -1,0 +1,6 @@
+{
+  "name": "Quarter-hour billing",
+  "variables": {"minutes": "int", "result": "int"},
+  "assumptions": {"duration": "minutes >= 0"},
+  "guarantees": {"minimum_cover": "minutes <= 15 * result < minutes + 15"}
+}

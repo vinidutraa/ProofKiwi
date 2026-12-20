@@ -41,12 +41,25 @@ class Protocol(unittest.TestCase):
         self.assertEqual(summarize(rows, "a"), [20, 0, 0, 0, 0, "10.500000", "19.000000"])
 
     def test_raw_outcomes_can_be_reproduced(self):
-        stored = {r["case"]: r for r in self.raw["pairs"]}
+        latest = json.loads((RESULTS / "controlled-1.1.json").read_text())
+        self.assertEqual(
+            table(latest["pairs"], {}, latest["environment"]),
+            (RESULTS / "controlled-1.1.md").read_text(),
+        )
+        old = {r["case"]: r for r in self.raw["pairs"]}
+        stored = {r["case"]: r for r in latest["pairs"]}
+        self.assertEqual(old.keys(), stored.keys())
+        self.assertEqual(
+            {k for k, v in old.items() if v["methods"]["diff"]["result"] == "FP"},
+            {"safe-04", "safe-09", "safe-14", "safe-19"},
+        )
         self.assertEqual(len(stored), 100)
         for pair in pairs():
             result = measure(pair, 1)
             reference = stored[pair.name]
             self.assertEqual(result["alert"], reference["alert"])
+            self.assertEqual(result["alert"], old[pair.name]["alert"])
+            self.assertEqual(result["methods"]["diff"]["result"], "TP" if pair.alert else "TN")
             for method, current in result["methods"].items():
                 for key in ("status", "result"):
                     self.assertEqual(current[key], reference["methods"][method][key], pair.name)

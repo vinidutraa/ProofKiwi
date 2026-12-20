@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Model signed literal scaling, floor division, remainder and conditional expressions in Python and JSON.
+- Limit review of missing symbols to guarantees that depend on them. Type conflicts still require review.
+- Add a quarter-hour billing example and four CPython bodies. Publish the [controlled rerun](benchmarks/results/controlled-1.1.md) alongside the original data.
+
 ## 1.0.0
 
 - Check pure Python function bodies against explicit preconditions and postconditions with `prove`.

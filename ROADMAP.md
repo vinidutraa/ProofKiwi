@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 1.0 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
+As versões 0.1 a 1.1 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
 
@@ -19,6 +19,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.8 | Integrar agentes por uma skill | Concluída |
 | 0.9 | Expor consultas por MCP | Concluída |
 | 1.0 | Verificar funções de um subconjunto explícito de Python | Concluída |
+| 1.1 | Modelar aritmética inteira e reduzir falsos positivos | Concluída |
 
 ## Caso de referência
 
@@ -222,6 +223,15 @@ aprovar, alterar a referência ou executar comandos arbitrários.
 com localização da linha. Uma função equivalente preserva a garantia. Uma função
 com operação não suportada nunca recebe VERIFIED. A suíte de regressão e o pacote
 instalado passam nos ambientes publicados.
+
+## 1.1 · Aritmética e precisão da comparação
+
+- [x] Verificar multiplicação por literal, divisão inteira, resto e expressões
+  condicionais com os mesmos tipos do Python suportado.
+- [x] Conferir sinais e arredondamento contra o CPython e verificar quatro
+  funções adicionais de calendário e comparação.
+- [x] Distinguir declarações removidas sem uso de dependências efetivas.
+  Repetir os 100 pares sem alterar rótulos e manter os resultados anteriores.
 
 ## Critérios transversais
 

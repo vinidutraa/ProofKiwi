@@ -58,6 +58,36 @@ COMPARISONS = {
 }
 
 
+def signed_literal(node: ast.AST) -> int | None:
+    sign = 1
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        sign = -1 if isinstance(node.op, ast.USub) else 1
+        node = node.operand
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return sign * node.value
+    return None
+
+
+def arithmetic(node: ast.BinOp, left, right):
+    if isinstance(node.op, ast.Add):
+        return left + right
+    if isinstance(node.op, ast.Sub):
+        return left - right
+    literal = signed_literal(node.right)
+    if isinstance(node.op, ast.Mult):
+        if literal is None and signed_literal(node.left) is None:
+            raise ValueError("multiplication needs an integer literal")
+        return left * right
+    if isinstance(node.op, (ast.FloorDiv, ast.Mod)):
+        if not literal:
+            raise ValueError("expected a nonzero integer literal divisor")
+        # Z3 uses Euclidean division. Normalize to a positive divisor for
+        # Python floor division, then derive the remainder with Python's sign.
+        quotient = left / right if literal > 0 else (-left) / (-right)
+        return quotient if isinstance(node.op, ast.FloorDiv) else left - right * quotient
+    raise ValueError(f"unsupported operator: {type(node.op).__name__}")
+
+
 def translate(node: ast.AST, variables: dict[str, z3.ExprRef]) -> z3.ExprRef:
     def child(item):
         return translate(item, variables)
@@ -79,9 +109,16 @@ def translate(node: ast.AST, variables: dict[str, z3.ExprRef]) -> z3.ExprRef:
             return z3.Not(boolean(child(node.operand)))
         if isinstance(node.op, ast.USub):
             return -integer(child(node.operand))
-    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
-        left, right = integer(child(node.left)), integer(child(node.right))
-        return left + right if isinstance(node.op, ast.Add) else left - right
+        if isinstance(node.op, ast.UAdd):
+            return integer(child(node.operand))
+    if isinstance(node, ast.BinOp):
+        return arithmetic(node, integer(child(node.left)), integer(child(node.right)))
+    if isinstance(node, ast.IfExp):
+        condition = boolean(child(node.test))
+        yes, no = child(node.body), child(node.orelse)
+        if yes.sort() != no.sort():
+            raise ValueError("conditional branches must have the same type")
+        return z3.If(condition, yes, no)
     if isinstance(node, ast.Compare):
         left = child(node.left)
         parts = []

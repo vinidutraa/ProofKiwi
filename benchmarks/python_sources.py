@@ -14,6 +14,14 @@ SOURCES = {
         "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
         "b2af20f67667203c1730e686cc5d0427becc94db4c97f1d3efe3ed2158473f6a",
     ),
+    "calendar": (
+        "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/calendar.py",
+        "0010004d32c694e4afa554db2434952040819c09c438e88d465dcf6d9fb63718",
+    ),
+    "pydatetime": (
+        "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+        "832de4317516c3a20ce4d536bfe94c02ad3db7eedf2aa89a2d597f7f3261de5e",
+    ),
     "httpx": (
         "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
         "f69ef5710ea3ac64aafe4547ce84d1f10dcc39ebeaeb3dd6280d64625d923d66",
@@ -39,6 +47,34 @@ def fetch(name):
 
 
 def cases():
+    for repo, name in [("calendar", "isleap"), ("pydatetime", "_is_leap")]:
+        yield (
+            repo,
+            name,
+            ["year"],
+            "year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)",
+            "year % 400 == 0",
+            "year % 400 == 1",
+            "0 == year % 400",
+        )
+    yield (
+        "pydatetime",
+        "_cmp",
+        ["x", "y"],
+        "-1 if x < y else 1 if x != y else 0",
+        "0 if x == y else 1 if x > y else -1",
+        "0 if x <= y else 1 if x > y else -1",
+        "1 if y < x else -1 if y > x else 0",
+    )
+    yield (
+        "pydatetime",
+        "_days_before_year",
+        ["year"],
+        "365 * (year - 1) + (year - 1)//4 + (year - 1)//400 - (year - 1)//100",
+        "y*365 + y//4 - y//100 + y//400",
+        "y*365 + y//4 - y//100 + (y+1)//400",
+        "365*y - y//100 + y//4 + y//400",
+    )
     yield (
         "cpython",
         "lt",
@@ -76,20 +112,25 @@ def cases():
         )
 
 
+def make_contract(name, params, predicate):
+    result_type = "int" if name in {"_cmp", "_days_before_year"} else "bool"
+    return json.dumps(
+        {
+            "name": name,
+            "variables": {**dict.fromkeys(params, "int"), "result": result_type},
+            "assumptions": {},
+            "guarantees": {"decision": f"result == ({predicate})"},
+        }
+    )
+
+
 def run():
     source = {k: fetch(k) for k in SOURCES}
     results = []
     for repo, name, params, predicate, original, mutant, rewrite in cases():
         if source[repo].count(original) != 1:
             raise ValueError(f"Ambiguous change in {name}")
-        contract = json.dumps(
-            {
-                "name": name,
-                "variables": {**dict.fromkeys(params, "int"), "result": "bool"},
-                "assumptions": {},
-                "guarantees": {"decision": f"result == ({predicate})"},
-            }
-        )
+        contract = make_contract(name, params, predicate)
         for label, edit, expected in [
             ("upstream", original, "VERIFIED"),
             ("equivalent", rewrite, "VERIFIED"),

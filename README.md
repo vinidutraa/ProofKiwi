@@ -65,6 +65,26 @@ implementation with a branch. Add `--json` for a machine-readable trace.
 
 [Supported Python](docs/python.md) · [Install a tagged wheel](docs/compatibility.md) · [Migration from 0.x](docs/compatibility.md#upgrade-from-0x)
 
+## Prove a rounding rule
+
+A billing service charges one block for every started 15 minutes. Is adding
+14 before division correct for **every nonnegative integer**?
+
+```python
+def blocks(minutes: int) -> int:
+    return (minutes + 14) // 15
+```
+
+The [contract](examples/python/rounding.json) says the bill must cover the
+duration with less than one block to spare. It expresses that rule as
+`minutes <= 15 * result < minutes + 15`.
+
+```sh
+proofkiwi prove examples/python/rounding.py examples/python/rounding.json --function blocks
+```
+
+Try `--function truncated` to find an undercharge. [See how signed division works](docs/python.md#integer-arithmetic).
+
 ## When both contracts pass
 
 An order service promises to recognize retries for 12 hours. A PR cuts cache
@@ -165,14 +185,14 @@ Try lowering the upper bound to `--allow ttl=1:700`. The result becomes
 
 ### Python source checks
 
-We checked eight function bodies from CPython, Tomli and HTTPX. All eight
-originals and eight equivalent rewrites verified. ProofKiwi refuted all
-eight **synthetic boundary edits**. For example, changing CPython's
+We checked **12 function bodies** from CPython, Tomli and HTTPX, including
+leap years and day counts. All 12 originals and 12 equivalent rewrites
+verified. ProofKiwi refuted all 12 **synthetic edits**. For example, changing CPython's
 [`operator.lt`](https://github.com/python/cpython/blob/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py#L29)
 to accept equality produced `a = b = 0` on line 29. A Qinzora function using
 domain objects returned `UNSUPPORTED`.
 
-[Inspect the 25 reports](benchmarks/results/python.json) · [Reproduce the source checks](benchmarks/README.md#python-source-experiments)
+[Inspect the 37 reports](benchmarks/results/python-1.1.json) · [Reproduce the source checks](benchmarks/README.md#python-source-experiments)
 
 ### Historical behavior
 
@@ -190,13 +210,21 @@ Across five pinned revisions, the hand-written models matched 3,400 observed
 decisions. These samples cover specific behaviors. The upstream changes were
 intentional.
 
-In a separate **100-pair controlled evaluation**, ProofKiwi flagged all 60
-labelled regressions and raised four false alarms on unused symbol removals.
-Rechecking the candidate alone missed 40 regressions.
+### Controlled comparison
+
+On the same 100 labelled pairs, dropping an unused declaration no longer
+triggers review. These cases informed the fix. Use them as regression tests.
+Accuracy on other projects can vary.
+
+| Method | Regressions caught | False alarms |
+|---|---:|---:|
+| Recheck the candidate alone | 20/60 | 0/40 |
+| [Diff in v0.7](benchmarks/results/results.md) | 60/60 | 4/40 |
+| [Diff in v1.1](benchmarks/results/controlled-1.1.md) | 60/60 | 0/40 |
 
 [Reproduce the experiments](benchmarks/README.md) ·
-[Inspect results and errors](benchmarks/results/results.md) ·
-[Download raw data](benchmarks/results/raw.json)
+[Controlled measurements](benchmarks/results/controlled-1.1.json) ·
+[Historical observations](benchmarks/results/raw.json)
 
 ## Review a pull request
 

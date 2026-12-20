@@ -42,6 +42,11 @@ def valid(x: int, y: int, invert: bool) -> bool:
     return matched
 
 
+def scaled(x: int, y: int, invert: bool) -> int:
+    value = -3 * x + y * +2
+    return value // -7 if invert else value % -7
+
+
 def prohibited(delay, ttl):
     return abs(delay) < ttl
 
@@ -65,7 +70,11 @@ class PythonProof(unittest.TestCase):
             )
             for _ in range(838)
         )
-        for fn, result in [(adjusted, z3.Int("result")), (valid, z3.Bool("result"))]:
+        for fn, result in [
+            (adjusted, z3.Int("result")),
+            (valid, z3.Bool("result")),
+            (scaled, z3.Int("result")),
+        ]:
             args = {"x": z3.Int("x"), "y": z3.Int("y"), "invert": z3.Bool("invert")}
             returns = paths(ast.parse(inspect.getsource(fn)).body[0], args, result)
             for x, y, b in samples:
@@ -83,6 +92,25 @@ class PythonProof(unittest.TestCase):
                 value = z3.simplify(z3.substitute(selected[0].value, *bindings))
                 actual = z3.is_true(value) if z3.is_bool(value) else value.as_long()
                 self.assertEqual(actual, fn(x, y, b))
+
+    def test_rounding(self):
+        src = (EXAMPLES / "rounding.py").read_text()
+        contract = (EXAMPLES / "rounding.json").read_text()
+        self.assertEqual(prove(src, "rounding.py", "blocks", contract)["status"], "VERIFIED")
+        bad = prove(src, "rounding.py", "truncated", contract)
+        self.assertEqual(bad["status"], "REFUTED")
+        witness = bad["results"]["minimum_cover"]["counterexample"]
+        self.assertNotEqual(witness["minutes"] % 15, 0)
+
+    def test_signed_divisors(self):
+        x = z3.Int("x")
+        for divisor in (-7, -1, 1, 7):
+            for op, index in (("//", 0), ("%", 1)):
+                body = f"def f(x): return x {op} {divisor}"
+                term = paths(ast.parse(body).body[0], {"x": x}, z3.Int("result"))[0].value
+                for n in range(-22, 23):
+                    actual = z3.simplify(z3.substitute(term, (x, z3.IntVal(n))))
+                    self.assertEqual(actual.as_long(), divmod(n, divisor)[index])
 
     def test_boundary_and_location(self):
         result = prove(SOURCE, "retry.py", "off_by_one", RAW)
@@ -121,6 +149,14 @@ class PythonProof(unittest.TestCase):
             "global shared\nreturn True",
             "while False:\n    return True\nreturn False",
             "return delay / ttl",
+            "return delay * ttl > 0",
+            "return delay % 0 == 0",
+            "return delay // -0 == 0",
+            "return delay // ttl == 0",
+            "return delay % True == 0",
+            "return True if delay else False",
+            "return True if True else 1",
+            "return True if True else bad()",
             "if False:\n    return bad()\nreturn True",
             "if delay > 0:\n    return True",
             "if delay:\n    return True\nreturn False",

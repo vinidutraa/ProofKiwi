@@ -1,6 +1,6 @@
 # ProofKiwi benchmarks
 
-[Results](results/results.md) · [Raw observations and timings](results/raw.json) · [Controlled pairs](corpus.py) · [Upstream models](studies.py)
+[1.1 comparison](results/controlled-1.1.md) · [0.7 results](results/results.md) · [Raw observations and timings](results/raw.json) · [Controlled pairs](corpus.py) · [Upstream models](studies.py)
 
 Two separate experiments answer different questions. The controlled pairs
 measure how often an alert agrees with a manually specified label. The upstream
@@ -16,7 +16,7 @@ uv run --no-project --python 3.12 --with . --with z3-solver==4.16.0.0 python -m 
 ```
 
 Inspect `benchmarks/local/results.md` and `benchmarks/local/raw.json`.
-The published tables were generated at tag `v0.7.0` with the same command
+The original tables were generated at tag `v0.7.0` with the same command
 and `--out benchmarks/results`. Later releases can replay the same inputs.
 Timing varies. Each probe installs the exact Git commit in a temporary Python
 environment and checks the installed commit ID. Runtime dependencies for
@@ -96,9 +96,12 @@ An alert is a positive. `REFUTED`, `CHANGED` and conservative `REVIEW` count
 as alerts. `VERIFIED` is negative. Inconsistent, invalid, unknown and unstable
 results are counted separately. All inputs differ textually by construction.
 Recheck misses the 40 changes to the requirement or input domain where
-the candidate still verifies. Diff asks for review on four harmless removals
-of the unused `legacy` symbol. These are false positives under the semantic
-labels. The [results](results/results.md) list every misclassification by ID.
+the candidate still verifies. The [original run](results/results.md) raised four alarms
+on harmless removals of the unused `legacy` symbol. The [1.1 rerun](results/controlled-1.1.md)
+keeps the labels and detects all 60 regressions with zero false alarms.
+The fix was developed with knowledge of those cases. The [raw measurements](results/controlled-1.1.json)
+include the controlled pairs only. Compare verdicts across machines with care
+when timeouts occur.
 
 ## Python source experiments
 
@@ -106,14 +109,16 @@ labels. The [results](results/results.md) list every misclassification by ID.
 python -m benchmarks.python_sources
 ```
 
-The [source runner](python_sources.py) downloads four pinned files, checks
+The [source runner](python_sources.py) downloads six pinned files, checks
 their SHA-256 digests and analyzes them in memory. It never imports the
 downloaded code. Results go to `benchmarks/local/python.json`.
-[Published source reports](results/python.json) include witnesses and lines.
+[Current reports](results/python-1.1.json) and [1.0 reports](results/python.json) include witnesses and lines.
 
 | Selected source | Original | Equivalent rewrite | Synthetic boundary edit |
 |---|---:|---:|---:|
 | [CPython operator.lt](https://github.com/python/cpython/blob/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py#L27) | 1 verified | 1 verified | 1 refuted |
+| [CPython calendar.isleap](https://github.com/python/cpython/blob/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/calendar.py#L143) | 1 verified | 1 verified | 1 refuted |
+| [CPython _pydatetime](https://github.com/python/cpython/blob/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py#L16) comparison, leap years and day counts | 3 verified | 3 verified | 3 refuted |
 | [Tomli Unicode scalar values](https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py#L779) | 1 verified | 1 verified | 1 refuted |
 | [HTTPX status predicates](https://github.com/encode/httpx/blob/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py#L42) | 6 verified | 6 verified | 6 refuted |
 
@@ -121,10 +126,10 @@ For CPython's pure Python definition, replacing `a < b` with `a <= b` produces
 an equality witness on line 29. The original source remains unchanged.
 The test concerns the Python body even if a runtime uses a native replacement.
 [Qinzora's matches function](https://github.com/vinidutraa/qinzora/blob/8dab15003a180089a4b79f12c37e488a30c70f08/src/qinzora/engine.py#L9)
-is the 25th case. Its domain objects correctly produce `UNSUPPORTED`.
+is the 37th case. Its domain objects correctly produce `UNSUPPORTED`.
 These hand-selected functions and injected changes exercise the boundary of
 the supported syntax. They do not measure general Python bug prevalence.
 
-The [differential test](../tests/test_python.py) separately compares two
-trusted branch-heavy fixtures with CPython over 1,000 inputs each, including
+The [differential test](../tests/test_python.py) separately compares three
+trusted fixtures with CPython over 1,000 inputs each, including
 large integers, negatives, equalities and booleans.

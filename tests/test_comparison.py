@@ -85,6 +85,26 @@ class Comparison(unittest.TestCase):
         self.assertEqual(result["results"][GOAL]["status"], "REMOVED")
         self.assertEqual(result["results"]["orders.added"]["status"], "ADDED")
 
+    def test_unused_removal_preserves_other_findings(self):
+        self.data["variables"]["legacy"] = "int"
+        self.path.write_text(json.dumps(self.data))
+        self.before = load_project(self.path)
+        del self.data["variables"]["legacy"]
+        self.assertEqual(self.changed()["status"], "VERIFIED")
+        self.data["goals"][GOAL]["claim"] = "delay <= ttl"
+        self.assertEqual(self.changed()["results"][GOAL]["status"], "REFUTED")
+
+    def test_deleted_premise_input_only_affects_dependent_goals(self):
+        self.data["variables"]["legacy"] = "int"
+        self.data["premises"]["client.positive"] = "delay > 0 and legacy > 0"
+        self.path.write_text(json.dumps(self.data))
+        self.before = load_project(self.path)
+        del self.data["variables"]["legacy"]
+        self.data["premises"]["client.positive"] = "delay > 0"
+        goals = self.changed()["results"]
+        self.assertEqual(goals[GOAL]["status"], "REVIEW")
+        self.assertEqual(goals["tenant.active_only"]["status"], "VERIFIED")
+
     def test_explicit_rename(self):
         self.data = json.loads(json.dumps(self.data).replace("delay", "elapsed"))
         self.assertEqual(self.changed()["status"], "REVIEW")

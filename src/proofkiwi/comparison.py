@@ -150,16 +150,28 @@ def compare(old: Project, new: Project, rename: dict[str, str], timeout_ms: int)
     symbols = {rename.get(k, k): v.sort() for k, v in old.variables.items()}
     if len(symbols) != len(old.variables):
         raise ValueError("rename must be one-to-one")
-    incompatible = sorted(
-        k for k in symbols if k not in new.variables or symbols[k] != new.variables[k].sort()
-    )
+    missing = symbols.keys() - new.variables.keys()
+    retyped = {
+        k
+        for k in symbols.keys() & new.variables.keys()
+        if symbols[k] != new.variables[k].sort()
+    }
+
+    def incompatible_symbols(goal):
+        # A type change conflicts with the shared schema. A deleted name
+        # matters only to claims or transitive premises that mention it.
+        if not missing:
+            return sorted(retyped)
+        used = {rename.get(k, k) for k in old.obligation(goal).variables}
+        return sorted(retyped | (missing & used))
+
     results = {}
     for goal in sorted(old.goals | new.goals):
         if goal not in new.goals:
             result = {"status": "REMOVED"}
         elif goal not in old.goals:
             result = {"status": "ADDED"}
-        elif incompatible:
+        elif incompatible := incompatible_symbols(goal):
             result = {
                 "status": "REVIEW",
                 "reason": f"missing or retyped symbols: {incompatible}",

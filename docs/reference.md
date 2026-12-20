@@ -159,7 +159,9 @@ underscores, no initial digit or Python keyword). An empty assumptions object me
 true. Provide at least one guarantee. See also [a tenant policy](../examples/tenant.json).
 
 Expressions follow Python precedence. Supported terms are mathematical integers,
-`True`, `False`, declared variables, parentheses, `+`, subtraction, unary minus,
+`True`, `False`, declared variables, parentheses, `+`, subtraction, unary signs,
+[restricted integer multiplication, floor division and remainder](python.md#integer-arithmetic),
+same-type conditional expressions with a boolean test,
 `and`, `or`, `not`, `==`, `!=`, `<`, `<=`, `>`, `>=` and comparison chains.
 Use `not a or b` for implication. Every complete expression must be boolean.
 The parser translates an allowlist of syntax nodes. Calls, attributes, comments,

@@ -44,7 +44,7 @@ can still pass. Review the assumptions and the strength of the claim.
 | Selector | One top-level synchronous definition, or `Class.method` with a single plain `@staticmethod` or `@classmethod` marker and an unused class receiver |
 | Signature | Fixed positional parameters, optionally annotated with bare `int` or `bool`. Contract types are mandatory. Exact built-in values only |
 | Statements | Optional leading docstring, assignment to a single local name, `if` / `elif` / `else`, explicit value return |
-| Expressions | Declared names, integer and boolean literals, parentheses, unary minus, integer addition and subtraction, boolean `and`, `or`, `not`, same-type equality and inequality, integer order and comparison chains |
+| Expressions | Declared names, integer and boolean literals, parentheses, unary signs, addition, subtraction, restricted `*`, `//`, `%`, same-type conditional expressions (`x if flag else y`), boolean `and`, `or`, `not`, same-type equality and inequality, integer order and comparison chains |
 
 Each condition must be boolean. Both operands of a boolean operation must
 be boolean. Every syntactic path must return, with no reads before assignment.
@@ -54,6 +54,18 @@ recursion, loops, floats, attributes, indexing, comprehensions, mutation of
 objects, arbitrary decorators, exceptions, default parameters and generators.
 Limits are 1 MiB of UTF-8 source, 1,024 AST nodes per target and 128 paths.
 Use a Python interpreter that understands the syntax of the entire module.
+
+## Integer arithmetic
+
+Multiplication requires a signed integer literal on either side. For `//` and
+`%`, the divisor must be a nonzero signed integer literal. Division rounds
+down and the remainder takes the divisor's sign. For example, `5 // -2`
+gives `-3` and `5 % -2` gives `-1`. The same rules apply to JSON expressions.
+Both arms of a conditional expression must translate and have the same type.
+Only statement-level branches appear in the branch trace.
+
+Try the [billing example](../examples/python/rounding.py) against its
+[minimum coverage guarantee](../examples/python/rounding.json).
 
 ## Interpretation and limits
 
