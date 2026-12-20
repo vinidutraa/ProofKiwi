@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.4 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.5 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -14,7 +14,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.2 | Explicar dependências e invalidar evidências | Concluída localmente |
 | 0.3 | Comparar contratos de duas revisões | Concluída localmente |
 | 0.4 | Recuperar garantias por ajustes permitidos | Concluída localmente |
-| 0.5 | Proteger a referência aprovada | Planejada |
+| 0.5 | Proteger a referência aprovada | Concluída |
 | 0.6 | Revisar pull requests no GitHub | Planejada |
 | 0.7 | Publicar avaliação reproduzível | Planejada |
 | 0.8 | Integrar agentes por uma skill | Planejada |
@@ -116,7 +116,7 @@ Proibir reduzir a janela de reenvio como reparo de configuração.
 
 ## v0.5 · SpecVeto e revisão de requisitos
 
-**Uso planejado** — `proofkiwi freeze` e `proofkiwi audit --base main`.
+**Entregue** — [SpecVeto](docs/specveto.md) com `proofkiwi freeze` e `proofkiwi audit --base main`.
 
 - Registrar requisitos aprovados, escopo e revisão de origem. Usar uma referência
   protegida fora do controle da alteração em análise.

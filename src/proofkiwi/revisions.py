@@ -25,6 +25,12 @@ def git(*args: str) -> str:
         raise ValueError("Git read timed out") from exc
 
 
+def resolve(ref: str) -> str:
+    if not ref or "\x00" in ref:
+        raise ValueError("expected a Git revision")
+    return git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
+
+
 def revision(source: str, manifest: str) -> tuple[str, Project]:
     """An existing directory selects local mode. Prefix ambiguous refs with git:."""
     relative = PurePosixPath(manifest)
@@ -38,7 +44,9 @@ def revision(source: str, manifest: str) -> tuple[str, Project]:
         return str(path), load_project(path)
 
     ref = source.removeprefix("git:")
-    commit = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
+    commit = resolve(ref)
+
+    budget = 4 * 1024 * 1024
 
     def read(path: PurePosixPath) -> str:
         if path.is_absolute() or ".." in path.parts or path.suffix != ".json":
@@ -46,7 +54,12 @@ def revision(source: str, manifest: str) -> tuple[str, Project]:
         entry = git("ls-tree", "-z", commit, "--", ":(literal)" + str(path))
         if not entry.startswith(("100644 blob ", "100755 blob ")):
             raise ValueError(f"expected a regular file at {commit}:{path}")
-        return git("cat-file", "blob", entry.partition("\t")[0].split()[-1])
+        nonlocal budget
+        oid = entry.partition("\t")[0].split()[-1]
+        budget -= int(git("cat-file", "-s", oid))
+        if budget < 0:
+            raise ValueError("Git project exceeds 4 MiB input budget")
+        return git("cat-file", "blob", oid)
 
     data = json.loads(read(relative), object_pairs_hook=unique_fields)
     return commit, compile_project(

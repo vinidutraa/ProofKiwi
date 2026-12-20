@@ -192,3 +192,7 @@ whether the implementation enforces those assumptions. Contradictory assumptions
 are rejected, but trivial guarantees and unreachable implication branches can
 still pass. Automatic extraction from application source is outside this release.
 Use trusted, small inputs. Solver timeouts do not limit parsing or total memory.
+
+## Git review
+
+See [SpecVeto](specveto.md) for `freeze`, `audit`, approval scope and exit codes.

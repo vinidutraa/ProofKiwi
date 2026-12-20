@@ -104,7 +104,16 @@ Try lowering the upper bound to `--allow ttl=1:700`. The result becomes
 
 ## Review a pull request
 
-Compare two Git revisions from the repository root without switching branches.
+[SpecVeto](docs/specveto.md) rechecks the original requirements directly from
+Git. Even a change that replaces both the contract and its cached evidence
+must pass the comparison. Run this self-check, then replace the second
+`HEAD` with a candidate commit.
+
+```sh
+proofkiwi audit --base HEAD --head HEAD --project examples/store/project.json
+```
+
+For a detailed comparison, run `diff` from the repository root.
 Both revisions must contain the project manifest at the specified path.
 
 ```sh

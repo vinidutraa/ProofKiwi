@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Freeze verified Git baselines and audit commits with SpecVeto, independently of cached evidence.
+- Detect restrictive configuration premises, changed bindings and edits to protected policies.
+- Scope external review decisions to the exact commits, manifest, goals and expiry.
+- Limit Git inputs to regular JSON files within a 4 MiB budget per project.
+
 ## 0.4.0
 
 - Suggest read-only repairs for bounded integer configuration parameters.

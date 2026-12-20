@@ -110,6 +110,9 @@ def compare_goal(old: Specification, new: Specification, timeout_ms: int) -> dic
     claims["kind"] = {"SUBSET": "STRENGTHENED", "SUPERSET": "WEAKENED"}.get(
         claims["kind"], claims["kind"]
     )
+    # Projecting away configuration can hide a new premise such as ttl > 720.
+    # Check the unbound domain too, before accepting an apparently equal promise.
+    excluded = example(z3.And(old.domain, z3.Not(new.domain)), timeout_ms)
     results = {}
     for key, spec, config in [
         ("baseline", old, old.config),
@@ -121,13 +124,24 @@ def compare_goal(old: Specification, new: Specification, timeout_ms: int) -> dic
             return {"status": "INCONSISTENT", "reason": f"empty {key} context"}
         results[key] = example(z3.And(context, z3.Not(spec.claim)), timeout_ms)
     lost = domain["old_only"] is not None or claims["new_only"] is not None
-    if lost or results["candidate"] is not None or results["replay"] is not None:
+    if (
+        lost
+        or excluded is not None
+        or results["candidate"] is not None
+        or results["replay"] is not None
+    ):
         status = "REFUTED"
     elif results["baseline"] is not None:
         status = "REVIEW"
     else:
         status = "VERIFIED"
-    return {"status": status, "domain": domain, "claim": claims, "counterexamples": results}
+    return {
+        "status": status,
+        "domain": domain,
+        "claim": claims,
+        "counterexamples": results,
+        "excluded_by_premises": excluded,
+    }
 
 
 def compare(old: Project, new: Project, rename: dict[str, str], timeout_ms: int) -> dict:

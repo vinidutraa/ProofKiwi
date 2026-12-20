@@ -11,6 +11,7 @@ from pathlib import Path
 import z3
 
 from .analysis import explain, impact, verify_project
+from .audit import audit, freeze
 from .checker import check
 from .comparison import compare
 from .contracts import parse_contract
@@ -20,6 +21,8 @@ from .repair import Parameter, repair
 from .revisions import revision
 
 EXIT = {
+    "BLOCKED": 1,
+    "APPROVED": 0,
     "OPTIMAL": 0,
     "FEASIBLE": 3,
     "INFEASIBLE": 1,
@@ -33,6 +36,19 @@ EXIT = {
 
 
 def render(report: dict) -> None:
+    if "blocked" in report:
+        print(report["status"], report["base"], "->", report["head"])
+        if report["policy_changed"]:
+            print("  Protected policy changed")
+        for goal in report["blocked"]:
+            item = report["results"][goal]
+            print(" ", goal, item["status"], item.get("reason", ""))
+            for key in ("domain", "claim"):
+                if key in item:
+                    print("   ", key, item[key]["kind"])
+            if item.get("binding_changed"):
+                print("    configuration source changed")
+        return
     if "initial" in report:
         print(report["goal"], report["status"], report["reason"])
         for name, status in report["initial"].items():
@@ -59,7 +75,7 @@ def render(report: dict) -> None:
         print("Comparing", *report["revisions"], report["status"])
         for goal, change in report["results"].items():
             print(" ", goal, change["status"], change.get("reason", ""))
-            for key in ("domain", "claim", "counterexamples"):
+            for key in ("domain", "claim", "counterexamples", "excluded_by_premises"):
                 if key in change:
                     print("   ", key, json.dumps(change[key], sort_keys=True))
         return
@@ -95,6 +111,22 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
     commands = parser.add_subparsers(dest="command", required=True)
+    capture = commands.add_parser("freeze", help="emit a verified Git baseline as JSON")
+    capture.add_argument("--base", default="HEAD")
+    capture.add_argument("--project", default="project.json")
+    capture.add_argument("--timeout-ms", type=int, default=5000)
+    capture.set_defaults(json=True)
+    gate = commands.add_parser(
+        "audit", help="check committed changes against an independent baseline"
+    )
+    source = gate.add_mutually_exclusive_group(required=True)
+    source.add_argument("--base")
+    source.add_argument("--frozen", type=Path)
+    gate.add_argument("--head", default="HEAD")
+    gate.add_argument("--project")
+    gate.add_argument("--approval", type=Path)
+    gate.add_argument("--timeout-ms", type=int, default=5000)
+    gate.add_argument("--json", action="store_true")
     fix = commands.add_parser("repair", help="suggest a bounded configuration repair")
     fix.add_argument("path", type=Path)
     fix.add_argument("goal")
@@ -144,6 +176,17 @@ def run(args: argparse.Namespace) -> dict:
         return impact(load_project(args.path), args.node)
     if not 1 <= args.timeout_ms <= 2147483647:
         raise ValueError("timeout must be between 1 and 2147483647 ms")
+    if args.command == "freeze":
+        return freeze(args.base, args.project, args.timeout_ms)
+    if args.command == "audit":
+        return audit(
+            base=args.base,
+            head=args.head,
+            project=args.project,
+            frozen=args.frozen,
+            approval_file=args.approval,
+            timeout_ms=args.timeout_ms,
+        )
     if args.command == "repair":
         return repair(
             load_project(args.path),
@@ -184,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         }
     if args.json:
         print(json.dumps(report, sort_keys=True))
-    elif report.get("status") == "INVALID":
+    elif report.get("status") == "INVALID" and "reason" in report:
         print(report["reason"], file=sys.stderr)
     else:
         render(report)
