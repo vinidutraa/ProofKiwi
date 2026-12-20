@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Publish 100 labelled contract pairs, three comparison methods and per-case measurements.
+- Replay five pinned cachetools, HTTPX and Qinzora revisions in isolated environments.
+- Include captured observations, false alarms and single-case reproduction commands.
+
 ## 0.6.0
 
 - Add `review` with Markdown summaries, versioned JSON and reproducible Git commands.

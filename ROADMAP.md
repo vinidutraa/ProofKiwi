@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.6 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.7 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -16,7 +16,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.4 | Recuperar garantias por ajustes permitidos | Concluída |
 | 0.5 | Proteger a referência aprovada | Concluída |
 | 0.6 | Revisar pull requests no GitHub | Concluída |
-| 0.7 | Publicar avaliação reproduzível | Planejada |
+| 0.7 | Publicar avaliação reproduzível | Concluída |
 | 0.8 | Integrar agentes por uma skill | Planejada |
 | 0.9 | Expor consultas por MCP | Planejada |
 | 1.0 | Verificar funções de um subconjunto explícito de Python | Planejada |
@@ -151,16 +151,16 @@ duplicados em reexecuções e documentar a configuração de proteção da branc
 
 ## v0.7 · Benchmark público e estudo de caso
 
-**Entrega** — Coleção reproduzível em `benchmarks/` com comandos, rótulos e resultados brutos.
+**Entrega** — [Coleção reproduzível](benchmarks/README.md) para cachetools, HTTPX e Qinzora com comandos, rótulos e resultados brutos.
 
-- Criar 100 pares controlados, 20 por categoria. Cobrir mudanças seguras, perda de
+- [x] Criar 100 pares controlados, 20 por categoria. Cobrir mudanças seguras, perda de
   garantia, premissa invalidada, regressão entre módulos e equivalência sintática
   ou algébrica. Separar exemplos de desenvolvimento dos casos de avaliação.
-- Registrar veredito esperado e justificativa independente antes de medir. Revisar
+- [x] Registrar veredito esperado e justificativa independente antes de medir. Revisar
   rótulos ambíguos e publicar casos nos quais a ferramenta falhou.
-- Medir falsos positivos, falsos negativos, inconclusivos, tempo mediano e p95.
+- [x] Medir falsos positivos, falsos negativos, inconclusivos, tempo mediano e p95.
   Comparar com diff textual e com rechecagem completa sem cache, no mesmo ambiente.
-- Criar um estudo isolado de uma política documentada do Qinzora em revisão fixa.
+- [x] Criar um estudo isolado de uma política documentada do Qinzora em revisão fixa.
   Comparar decisões do modelo com resultados observados em entradas sintéticas.
   Explicitar as lacunas entre política modelada e execução real.
 

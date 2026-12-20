@@ -3,3 +3,5 @@ recursive-include examples *.json *.yml *.sh
 recursive-include tests *.py
 recursive-include docs *.md *.svg
 recursive-include .github/workflows *.yml
+recursive-include benchmarks *.py *.md *.json *.txt
+prune benchmarks/local

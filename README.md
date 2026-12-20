@@ -10,6 +10,7 @@
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
   <a href="#find-the-regression">Walkthrough</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
   <a href="docs/github-actions.md">GitHub Actions</a> ·
   <a href="docs/reference.md">CLI reference</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -68,6 +69,30 @@ py -m venv .venv
 The comparison exits with code 1 when it finds the regression.
 
 </details>
+
+## Benchmarks
+
+What happens at the exact instant a cache entry expires? We ran both sides
+of a real cachetools change. **At age 1 with a TTL of 1, a hit became a miss.**
+The same boundary moved for every TTL we tried.
+
+| Executed project | Inputs per revision | Observed result |
+|---|---:|---|
+| [cachetools](https://github.com/tkem/cachetools/commit/91aa4c63f5716d8717ee2f898a01f40ce26986ae) | 460 | 20 membership decisions changed at expiration |
+| [HTTPX](https://github.com/encode/httpx/commit/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99) | 1,000 | 195 redirect classifications changed |
+| [Qinzora](https://github.com/vinidutraa/qinzora/tree/8dab15003a180089a4b79f12c37e488a30c70f08) | 480 | All sampled rate-limit decisions matched the model |
+
+Across five pinned revisions, the hand-written models matched 3,400 observed
+decisions. These samples cover specific behaviors. The upstream changes were
+intentional.
+
+In a separate **100-pair controlled evaluation**, ProofKiwi flagged all 60
+labelled regressions and raised four false alarms on unused symbol removals.
+Rechecking the candidate alone missed 40 regressions.
+
+[Reproduce the experiments](benchmarks/README.md) ·
+[Inspect results and errors](benchmarks/results/results.md) ·
+[Download raw data](benchmarks/results/raw.json)
 
 ## Find the regression
 
