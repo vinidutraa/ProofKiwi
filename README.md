@@ -11,6 +11,7 @@
   <a href="#quickstart">Quickstart</a> ·
   <a href="#find-the-regression">Walkthrough</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
+  <a href="docs/agents.md">Agent skill</a> ·
   <a href="docs/github-actions.md">GitHub Actions</a> ·
   <a href="docs/reference.md">CLI reference</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -160,6 +161,20 @@ proofkiwi review --base HEAD --head HEAD --project examples/store/project.json
 and a versioned JSON artifact. Start in advisory mode, then require the
 check when the team is ready. The review job reads committed JSON directly
 from Git. It never checks out the candidate or reuses its cached evidence.
+
+## Use with Codex or Claude Code
+
+[Install the ProofKiwi skill](docs/agents.md) to trace dependencies before an
+edit and audit the resulting commit. In Codex, try the request below.
+In Claude Code, start it with `/proofkiwi`.
+
+> $proofkiwi Can we reduce cache retention to 360 minutes without losing
+> retry coverage? Trace the affected goals and show the smallest safe TTL.
+> Keep the original contract unchanged.
+
+The skill reports declared assumptions and checks the CLI verdict. Missing
+coverage, stale evidence and inconclusive checks stay visible. Approval
+remains with the reviewer.
 
 ## How it works
 

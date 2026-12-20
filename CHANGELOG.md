@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Add a portable ProofKiwi skill for Codex and Claude Code with a read-only JSON guard.
+- Discover committed projects and list affected goals and premises before changes.
+- Reject stale input and untrusted audit responses. Keep approvals outside the skill.
+- Test both client layouts and provide optional local discovery checks.
+
 ## 0.7.0
 
 - Publish 100 labelled contract pairs, three comparison methods and per-case measurements.

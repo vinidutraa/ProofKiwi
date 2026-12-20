@@ -1,0 +1,4 @@
+interface:
+  display_name: "ProofKiwi"
+  short_description: "Check whether a change preserves model guarantees"
+  default_prompt: "Use $proofkiwi to check the impact of my edits and compare the resulting guarantees with the approved baseline."

@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.7 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.8 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
@@ -17,7 +17,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.5 | Proteger a referência aprovada | Concluída |
 | 0.6 | Revisar pull requests no GitHub | Concluída |
 | 0.7 | Publicar avaliação reproduzível | Concluída |
-| 0.8 | Integrar agentes por uma skill | Planejada |
+| 0.8 | Integrar agentes por uma skill | Concluída |
 | 0.9 | Expor consultas por MCP | Planejada |
 | 1.0 | Verificar funções de um subconjunto explícito de Python | Planejada |
 
@@ -170,19 +170,23 @@ Concordância em amostras não comprova equivalência com o Qinzora inteiro.
 
 ## v0.8 · Skill para agentes
 
-**Uso planejado** — Pedir ao Codex ou Claude Code que preserve as garantias de uma tarefa.
+**[Uso](docs/agents.md)** — Pedir ao Codex ou Claude Code que preserve as garantias de uma tarefa.
 
-- Criar `SKILL.md` com descoberta de contratos, consulta de impacto antes da edição,
+- [x] Criar `SKILL.md` com descoberta de contratos, consulta de impacto antes da edição,
   auditoria após alteração e explicação das testemunhas.
-- Consumir JSON da CLI, mantendo a decisão matemática no motor. Permitir propostas
+- [x] Consumir JSON da CLI, mantendo a decisão matemática no motor. Permitir propostas
   de contratos em arquivos separados, sem promoção automática a requisitos aprovados.
-- Ensinar o agente a interromper alegações de sucesso em UNKNOWN, STALE, entrada
+- [x] Ensinar o agente a interromper alegações de sucesso em UNKNOWN, STALE, entrada
   inválida ou ausência de contrato. Mostrar explicitamente as premissas declaradas.
-- Documentar instalação nos dois clientes e exemplos com e sem alteração de contrato.
+- [x] Documentar instalação nos dois clientes e exemplos com e sem alteração de contrato.
 
 **Aceite** — Reproduzir a mudança de TTL, o reparo e uma tentativa de enfraquecimento
 nos dois clientes. A CLI continua funcionando offline sem agente. A aprovação
 permanece independente da skill.
+
+**Validação** — Os dois clientes reconheceram a skill localmente. Os cenários foram
+executados pelo script e pela CLI em ambas as estruturas de instalação, sem enviar
+prompts a modelos externos.
 
 ## v0.9 · Servidor MCP local
 
