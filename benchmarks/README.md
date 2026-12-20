@@ -2,10 +2,11 @@
 
 [1.1 comparison](results/controlled-1.1.md) · [0.7 results](results/results.md) · [Raw observations and timings](results/raw.json) · [Controlled pairs](corpus.py) · [Upstream models](studies.py)
 
-Two separate experiments answer different questions. The controlled pairs
+The experiments answer different questions. The controlled pairs
 measure how often an alert agrees with a manually specified label. The upstream
 study checks hand-written models against code executed from five Git revisions.
-A change between releases can be intentional.
+A change between releases can be intentional. The [source](#python-source-experiments)
+and [Git](#python-reviews) checks below exercise individual Python definitions.
 
 ## Reproduce from a clean checkout
 
@@ -133,3 +134,33 @@ the supported syntax. They do not measure general Python bug prevalence.
 The [differential test](../tests/test_python.py) separately compares three
 trusted fixtures with CPython over 1,000 inputs each, including
 large integers, negatives, equalities and booleans.
+
+## Python reviews
+
+From a checkout with Git and ProofKiwi installed in the current virtual environment, run
+
+```sh
+python -m benchmarks.python_reviews
+```
+
+The [runner](python_reviews.py) creates temporary Git histories and invokes
+the installed CLI from each repository. Source files are pinned by commit and
+SHA-256. Downloaded modules are parsed without importing them. Each base
+includes a small registry and contracts written for this experiment.
+
+| Inputs | Comparisons | Outcome |
+|---|---:|---|
+| Equivalent rewrites of 12 selected bodies | 12 | 12 verified |
+| Single synthetic mutations of the same bodies | 12 | 12 blocked with a refutation |
+| Historical HTTPX file change | 1 | 3 registered error predicates verified |
+
+The last comparison uses the original HTTPX status code module
+[before](https://github.com/encode/httpx/blob/ff9813e84dab56f0f3c4ef3a159a4cce8c644a91/httpx/_status_codes.py)
+and [after](https://github.com/encode/httpx/blob/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py)
+a change. The three error predicates gained docstrings and retained their
+integer ranges. The older redirect predicate reads enum members, outside
+the supported subset. Its behavior is covered separately by runtime sampling.
+These are local replays, with no pull requests sent upstream.
+
+Compare `benchmarks/local/python-reviews.json` with the [published findings](results/python-reviews-1.2.json).
+The report keeps upstream identifiers and omits temporary commit IDs.

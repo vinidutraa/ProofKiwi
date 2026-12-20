@@ -3,7 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 1.1 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
+As versões 0.1 a 1.2 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
 
@@ -20,6 +20,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.9 | Expor consultas por MCP | Concluída |
 | 1.0 | Verificar funções de um subconjunto explícito de Python | Concluída |
 | 1.1 | Modelar aritmética inteira e reduzir falsos positivos | Concluída |
+| 1.2 | Verificar funções cadastradas em pull requests | Concluída |
 
 ## Caso de referência
 
@@ -232,6 +233,16 @@ instalado passam nos ambientes publicados.
   funções adicionais de calendário e comparação.
 - [x] Distinguir declarações removidas sem uso de dependências efetivas.
   Repetir os 100 pares sem alterar rótulos e manter os resultados anteriores.
+
+## 1.2 · Verificação de funções em pull requests
+
+- [x] Ler cadastro e contratos da base e comparar definições pelas árvores
+  sintáticas sem executar o código do PR.
+- [x] Impedir que remoções, mudança de parâmetros ou alterações de política
+  sejam aceitas como uma verificação bem-sucedida.
+- [x] Gerar resumo e JSON com valores ocultos por padrão no GitHub Actions.
+- [x] Comparar revisões reais do HTTPX e alterações controladas em funções
+  de CPython, HTTPX e Tomli em repositórios temporários.
 
 ## Critérios transversais
 

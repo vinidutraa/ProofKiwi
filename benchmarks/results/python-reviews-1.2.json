@@ -1,0 +1,406 @@
+[
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "isleap",
+        "line": 143,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/calendar.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "isleap",
+        "line": 145,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/calendar.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "_is_leap",
+        "line": 49,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "_is_leap",
+        "line": 51,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "_cmp",
+        "line": 16,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "_cmp",
+        "line": 17,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "_days_before_year",
+        "line": 53,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "_days_before_year",
+        "line": 56,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "lt",
+        "line": 27,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "lt",
+        "line": 29,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "is_unicode_scalar_value",
+        "line": 779,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "is_unicode_scalar_value",
+        "line": 780,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_informational",
+        "line": 42,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_informational",
+        "line": 46,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_success",
+        "line": 49,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_success",
+        "line": 53,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_redirect",
+        "line": 56,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_redirect",
+        "line": 60,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_client_error",
+        "line": 63,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_client_error",
+        "line": 67,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_server_error",
+        "line": 70,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_server_error",
+        "line": 74,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_error",
+        "line": 77,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "equivalent",
+    "verdict": "VERIFIED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_error",
+        "line": 81,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "REFUTED",
+        "witness": {}
+      }
+    ],
+    "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "variant": "synthetic",
+    "verdict": "BLOCKED"
+  },
+  {
+    "findings": [
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_client_error",
+        "line": 63,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      },
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_server_error",
+        "line": 70,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      },
+      {
+        "baseline": "VERIFIED",
+        "function": "codes.is_error",
+        "line": 77,
+        "signature_changed": false,
+        "source": "target.py",
+        "status": "VERIFIED"
+      }
+    ],
+    "head": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+    "source": "encode/httpx/ff9813e84dab56f0f3c4ef3a159a4cce8c644a91/httpx/_status_codes.py",
+    "variant": "upstream",
+    "verdict": "VERIFIED"
+  }
+]

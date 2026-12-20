@@ -4,6 +4,17 @@
 
 See [Python proofs](python.md), [MCP](mcp.md) and [1.x compatibility](compatibility.md).
 
+## Python pull requests
+
+```sh
+proofkiwi review-python --base HEAD --head HEAD --manifest .proofkiwi/functions.json --json
+```
+
+Run at the Git root. The command reads registered targets and their contracts
+from the base commit. An unchanged registry and unchanged definitions give
+`NO_CHANGES` when all baseline proofs hold and policy is intact. See the
+[registry, flags and exit codes](github-actions.md#register-python-functions).
+
 ## Repair settings
 
 - Each `--allow NAME=MIN:MAX[:WEIGHT]` grants permission to vary one extracted

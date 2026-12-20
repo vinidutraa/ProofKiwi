@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Add `review-python` and a [function registry](.proofkiwi/functions.json) for Git-based Python reviews.
+- Verify changed definitions against baseline contracts and report unchanged targets separately.
+- Support model checks, Python checks or both in the reusable read-only GitHub workflow.
+- Publish a [runnable PR example](examples/github/python-demo.sh) and [25 Git comparisons](benchmarks/results/python-reviews-1.2.json).
+
 ## 1.1.0
 
 - Model signed literal scaling, floor division, remainder and conditional expressions in Python and JSON.

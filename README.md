@@ -1,5 +1,5 @@
 <h1 align="center">🥝 ProofKiwi</h1>
-<p align="center"><strong>Prove a Python function. Catch a weaker contract in review.</strong></p>
+<p align="center"><strong>Find the input that breaks your Python code before you merge.</strong></p>
 
 <p align="center">
   <a href="https://github.com/vinidutraa/ProofKiwi/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/vinidutraa/ProofKiwi/actions/workflows/tests.yml/badge.svg?branch=main"></a>
@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
+  <a href="#review-a-python-pull-request">PR demo</a> ·
   <a href="docs/python.md">Python proofs</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="docs/agents.md">Agent skill</a> ·
@@ -19,10 +20,10 @@
   <a href="ROADMAP.md">Roadmap (PT-BR)</a>
 </p>
 
-ProofKiwi uses [Z3](https://github.com/Z3Prover/z3) to check pure Python
-functions against explicit contracts. If a guarantee fails, you get the
-inputs, the returned value and the source line. If a pull request changes
-the contract too, ProofKiwi can show which inputs lost protection.
+ProofKiwi checks changed Python functions against the contracts on your
+base branch. It uses [Z3](https://github.com/Z3Prover/z3) to find a failing
+input and point to the return line. It can also compare two versions of a
+contract to show which inputs lost protection.
 
 ```diff
 - return delay < ttl
@@ -64,6 +65,46 @@ Exit 1 is expected. Try `--function remaining` to verify an equivalent
 implementation with a branch. Add `--json` for a machine-readable trace.
 
 [Supported Python](docs/python.md) · [Install a tagged wheel](docs/compatibility.md) · [Migration from 0.x](docs/compatibility.md#upgrade-from-0x)
+
+## Review a Python pull request
+
+Run a complete review in a temporary Git repository. The [demo](examples/github/python-demo.sh)
+changes `<` to `<=` and makes only the delay public.
+
+```sh
+bash examples/github/python-demo.sh
+```
+
+**BLOCKED** · One changed function violates its original contract.
+
+| Target | Base | Candidate | Witness |
+|---|---|---|---|
+| `retry.py:5` · `present` | VERIFIED | REFUTED | `{"delay": 360}` |
+| `retry.py` · `remaining` | VERIFIED | UNCHANGED | — |
+| `rounding.py` · `blocks` | VERIFIED | UNCHANGED | — |
+
+**Try a safe change.** The last commit in v1.2 rewrites `minutes > 0` as
+`minutes >= 1`. ProofKiwi verifies that rewrite over integers.
+
+```sh
+proofkiwi review-python --base v1.2.0~1 --head v1.2.0
+```
+
+[Register a function](docs/github-actions.md#register-python-functions) ·
+[Set up GitHub Actions](docs/github-actions.md#use-it-in-another-repository) ·
+[Inspect the example registry](.proofkiwi/functions.json)
+
+<details>
+<summary>How the review protects the original requirement</summary>
+
+ProofKiwi loads the registry and contracts from the base commit. It checks
+the original definitions, then compares their syntax trees with the PR.
+Formatting and comments are ignored. Changing a contract or deleting a
+registered target blocks the review. The report says `NO_CHANGES` when
+all registered definitions are unchanged and the policy is intact.
+Functions outside the registry are outside the review.
+
+</details>
 
 ## Prove a rounding rule
 
@@ -194,6 +235,15 @@ domain objects returned `UNSUPPORTED`.
 
 [Inspect the 37 reports](benchmarks/results/python-1.1.json) · [Reproduce the source checks](benchmarks/README.md#python-source-experiments)
 
+### Git reviews
+
+The [Git experiment](benchmarks/README.md#python-reviews) ran the CLI in
+isolated repositories using the pinned sources above. It accepted 12 equivalent
+rewrites and blocked 12 synthetic regressions. In a separate **historical HTTPX
+comparison**, three error predicates gained docstrings and kept their guarantees.
+
+[Inspect all 25 reviews](benchmarks/results/python-reviews-1.2.json)
+
 ### Historical behavior
 
 What happens at the exact instant a cache entry expires? We ran both sides
@@ -226,9 +276,9 @@ Accuracy on other projects can vary.
 [Controlled measurements](benchmarks/results/controlled-1.1.json) ·
 [Historical observations](benchmarks/results/raw.json)
 
-## Review a pull request
+## Review a project contract
 
-Run the same check locally from the repository root. Replace the second
+Run the model comparison locally from the repository root. Replace the second
 `HEAD` with the commit under review.
 
 ```sh
@@ -237,8 +287,8 @@ proofkiwi review --base HEAD --head HEAD --project examples/store/project.json
 
 [Set up GitHub Actions](docs/github-actions.md) to get a Markdown summary
 and a versioned JSON artifact. Start in advisory mode, then require the
-check when the team is ready. The review job reads committed JSON directly
-from Git. It never checks out the candidate or reuses its cached evidence.
+check when the team is ready. The workflow can run either check or both.
+It reads committed files directly from Git and ignores candidate caches.
 
 ## Use with Codex or Claude Code
 
@@ -272,6 +322,7 @@ Use Python 3.10+ on macOS or Linux for this optional integration.
 | Question | Command | Evidence |
 |---|---|---|
 | Does the function meet its contract? | [`prove`](docs/python.md) | A verdict or a source-linked witness |
+| Did a changed function keep its guarantee? | [`review-python`](docs/github-actions.md#register-python-functions) | Per-function verdicts against the base contracts |
 | Does the model hold? | `check` · `verify` | A verdict for each goal and counterexamples for failures |
 | Which assumptions matter? | `impact` · `explain` | Dependency paths and a reduced set of supporting premises |
 | What changed? | `diff` | Input coverage, claim strength and replay under the new settings |
@@ -305,9 +356,10 @@ It handles local assignments, branching and explicit returns. Calls, loops,
 floats and object access fall outside [the supported subset](docs/python.md).
 Source analysis never imports the target module.
 
-A successful check depends on the supplied assumptions. The Git review
-workflow compares explicit project models. Run `prove` separately to check
-the corresponding Python code.
+A successful check depends on the supplied assumptions. The [Python review](docs/github-actions.md#register-python-functions)
+covers registered lexical definitions. Runtime dispatch, module initialization
+and unregistered callers remain outside its scope. Use `review` for explicit
+project models and `review-python` for Python definitions.
 
 ## Contributing
 

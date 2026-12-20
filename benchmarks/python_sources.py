@@ -22,6 +22,10 @@ SOURCES = {
         "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/_pydatetime.py",
         "832de4317516c3a20ce4d536bfe94c02ad3db7eedf2aa89a2d597f7f3261de5e",
     ),
+    "httpx_before": (
+        "encode/httpx/ff9813e84dab56f0f3c4ef3a159a4cce8c644a91/httpx/_status_codes.py",
+        "6f86c960402ee92b0d2b1d5585801a335500db487b4f2a24c14e7b93752e0aa1",
+    ),
     "httpx": (
         "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
         "f69ef5710ea3ac64aafe4547ce84d1f10dcc39ebeaeb3dd6280d64625d923d66",
@@ -125,7 +129,7 @@ def make_contract(name, params, predicate):
 
 
 def run():
-    source = {k: fetch(k) for k in SOURCES}
+    source = {k: fetch(k) for k in SOURCES if k != "httpx_before"}
     results = []
     for repo, name, params, predicate, original, mutant, rewrite in cases():
         if source[repo].count(original) != 1:

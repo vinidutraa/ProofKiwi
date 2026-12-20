@@ -7,8 +7,8 @@ Create a virtual environment first. These commands build the reviewed Git
 tag into a local wheel and install it with its dependencies.
 
 ```sh
-python -m pip wheel --wheel-dir wheels 'proofkiwi @ git+https://github.com/vinidutraa/ProofKiwi.git@v1.1.0'
-python -m pip install --no-index --find-links wheels proofkiwi==1.1.0
+python -m pip wheel --wheel-dir wheels 'proofkiwi @ git+https://github.com/vinidutraa/ProofKiwi.git@v1.2.0'
+python -m pip install --no-index --find-links wheels proofkiwi==1.2.0
 proofkiwi --version
 ```
 
@@ -57,6 +57,7 @@ JSON production. Treat missing reports as unresolved.
 |---|---|
 | Project | [proofkiwi/1](reference.md) |
 | Baseline and audit | [specveto/1 and proofkiwi-audit/1](specveto.md) |
+| Registered functions and Python reviews | [proofkiwi-functions/1 and proofkiwi-python-review/1](github-actions.md#register-python-functions) |
 | Public review | [proofkiwi-review/1](github-actions.md) |
 | Agent guard | [proofkiwi-agent/1](agents.md) |
 | MCP result envelope | [proofkiwi-mcp/1](mcp.md) |

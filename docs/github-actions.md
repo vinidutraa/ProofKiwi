@@ -1,22 +1,79 @@
 # Review pull requests with ProofKiwi
 
 The [workflow](../.github/workflows/proofkiwi.yml) compares the PR base and head,
-writes a Markdown job summary and uploads `review.json` for seven days.
-This repository runs it against `examples/store/project.json`. The **Run workflow**
+writes a Markdown job summary and retains the selected JSON reports for seven days.
+This repository runs both the [project](../examples/store/project.json) and
+[Python](../.proofkiwi/functions.json) checks. The **Run workflow**
 button on the trusted default branch accepts two commit IDs. Leaving both
 blank checks that revision against itself.
+
+## Register Python functions
+
+Install ProofKiwi and commit a registry on your trusted branch. For example,
+save this as `.proofkiwi/functions.json` alongside the referenced files.
+
+```json
+{
+  "schema": "proofkiwi-functions/1",
+  "functions": [
+    {
+      "source": "examples/python/retry.py",
+      "function": "present",
+      "contract": "examples/python/retry.json"
+    }
+  ]
+}
+```
+
+Run the check from the repository root. Replace the second `HEAD` with a
+commit under review, or try the demo in a ProofKiwi checkout.
+
+```sh
+proofkiwi review-python --base HEAD --head HEAD --manifest .proofkiwi/functions.json
+bash examples/github/python-demo.sh
+```
+
+1. The base supplies the registry and [single-function contracts](python.md).
+   Each target must verify there. An invalid baseline fails even in advisory mode.
+2. The checker compares the selected definitions as Python syntax trees.
+   Comments, whitespace and line shifts are ignored. Docstring changes trigger a
+   check. Other functions in the file and unregistered files have no coverage.
+3. Each changed definition must prove the same postconditions. Deletions,
+   ambiguous definitions, signature changes, unsupported bodies and edits to
+   protected policy, the registry or any bound contract block enforcement.
+   A successful candidate proof can coexist with a blocked policy change.
+4. A successful run reports `NO_CHANGES` if no registered definitions changed,
+   or `VERIFIED` if at least one changed. Review checks lexical definitions only.
+   See [how Python proofs are interpreted](python.md#interpretation-and-limits).
+
+The registry accepts 1–50 distinct source and selector pairs. Each field is
+a string of at most 256 characters. Paths start at the repository root and
+use letters, digits, dots, slashes, underscores or hyphens. Absolute paths,
+parent traversal, leading hyphens and symlinks are rejected. Use a function
+name or `Class.method`. Each source is limited to 1 MiB and each revision has
+a 4 MiB Git input budget. A new registration needs a separate policy review.
+
+`--json` emits `proofkiwi-python-review/1` with version, solver, mode, status
+and findings. A complete report includes resolved commits, manifest, policy
+change flag and a reproduction command. Each finding includes the trusted
+source, function, baseline verdict and candidate status. A changed target
+may include a one-based line and a filtered witness for the first refutation.
+`UNAVAILABLE` means the candidate definition could not be read or selected.
+`BASELINE_FAILED` means the original proof did not succeed. Use `--summary PATH`
+to append Markdown. The `--mode`, `--timeout-ms` and `--show` options match
+the project review. Both commands default to enforcement.
 
 ## Use it in another repository
 
 Resolve and review the release commit once.
 
 ```sh
-git ls-remote https://github.com/vinidutraa/ProofKiwi.git refs/tags/v0.6.0
+git ls-remote https://github.com/vinidutraa/ProofKiwi.git refs/tags/v1.2.0
 ```
 
 Replace **both** `REVIEWED_SHA` placeholders with that full 40-character ID.
 Commit this as `.github/workflows/contracts.yml` on the trusted default branch.
-Choose a project path already present in both revisions.
+Choose at least one of `project` or `functions` and remove the unused key.
 
 ```yaml
 name: ProofKiwi
@@ -29,9 +86,12 @@ jobs:
     with:
       tool_sha: REVIEWED_SHA
       project: contracts/project.json
+      functions: .proofkiwi/functions.json
       mode: advisory
 ```
 
+The artifact contains `review.json` for the project and `python-review.json`
+for the Python registry when selected. Both checks run even if one blocks.
 The reusable workflow expects a GitHub.com pull request event. Pin the workflow
 and the engine together. The built-in PR job in ProofKiwi itself uses the base
 commit as its engine. Avoid passing secrets or enabling write tokens for forks.
@@ -54,6 +114,7 @@ commit as its engine. Avoid passing secrets or enabling write tokens for forks.
 | Verdict | Enforce exit | Advisory exit |
 |---|---:|---:|
 | VERIFIED | 0 | 0 |
+| NO_CHANGES (Python only) | 0 | 0 |
 | BLOCKED | 1 | 0 |
 | INVALID | 2 | 2 |
 | UNKNOWN | 3 | 0 |
@@ -83,8 +144,9 @@ Witness choices may differ across solver versions.
 Only the engine is checked out. The input repository is initialized separately,
 and both commits are fetched without populating the working tree. The job
 checks the fetched PR head against the event before analysis. ProofKiwi reads
-regular JSON blobs directly from Git, ignoring the PR's Python files and locks.
-The job has eight minutes. The review process has 180 seconds and 1 GiB of
+regular JSON and registered Python blobs directly from Git. It never imports
+candidate code or reuses its locks. The job has ten minutes. Each review
+process has 180 seconds and 1 GiB of
 virtual memory. Each solver query defaults to five seconds.
 
 ## Optional comment
@@ -100,6 +162,7 @@ checks out code or reads artifacts. Leave it disabled for a read-only setup.
 
 ```sh
 python -m unittest discover -s tests -p 'test_reporting.py' -v
+python -m unittest discover -s tests -p 'test_python_review.py' -v
 ```
 
 The integration tests create temporary Git histories for a safe change,

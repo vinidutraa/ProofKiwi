@@ -1,4 +1,4 @@
-"""Both functions take whole minutes and return a cache membership decision."""
+"""These functions take whole minutes and return a cache membership decision."""
 
 
 def present(delay: int, ttl: int) -> bool:
@@ -11,6 +11,6 @@ def off_by_one(delay: int, ttl: int) -> bool:
 
 def remaining(delay: int, ttl: int) -> bool:
     minutes = ttl - delay
-    if minutes > 0:
+    if minutes >= 1:
         return True
     return False

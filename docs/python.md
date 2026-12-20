@@ -79,8 +79,8 @@ The proof concerns the selected lexical body over mathematical integers and
 booleans. It assumes arguments of the declared types. It does not follow
 imports, dynamic dispatch, class construction, decorator execution, reassignment
 of the function name, interpreter optimizations or operator overrides.
-It makes no claim about the rest of the application. Git project audits do
-not automatically include Python proofs. Run `prove` separately for each body.
+It makes no claim about the rest of the application. Use [review-python](github-actions.md#register-python-functions)
+to check registered definitions in Git. Project audits cover their own models.
 The solver timeout is per query. Use process limits for untrusted inputs.
 
 See [compatibility and exit codes](compatibility.md) and the
