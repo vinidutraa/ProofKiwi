@@ -1,0 +1,514 @@
+[
+  {
+    "report": {
+      "contract": "lt",
+      "definition_line": 27,
+      "function": "lt",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "lt",
+      "definition_line": 27,
+      "function": "lt",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "lt",
+      "definition_line": 27,
+      "function": "lt",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "a": 0,
+            "b": 0,
+            "result": true
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              29
+            ],
+            "return_line": 29
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "is_unicode_scalar_value",
+      "definition_line": 779,
+      "function": "is_unicode_scalar_value",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "is_unicode_scalar_value",
+      "definition_line": 779,
+      "function": "is_unicode_scalar_value",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "is_unicode_scalar_value",
+      "definition_line": 779,
+      "function": "is_unicode_scalar_value",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "codepoint": 55295,
+            "result": false
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              780,
+              780
+            ],
+            "return_line": 780
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "codes.is_informational",
+      "definition_line": 42,
+      "function": "codes.is_informational",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "codes.is_informational",
+      "definition_line": 42,
+      "function": "codes.is_informational",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "codes.is_informational",
+      "definition_line": 42,
+      "function": "codes.is_informational",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "result": false,
+            "value": 199
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              46
+            ],
+            "return_line": 46
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "codes.is_success",
+      "definition_line": 49,
+      "function": "codes.is_success",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "codes.is_success",
+      "definition_line": 49,
+      "function": "codes.is_success",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "codes.is_success",
+      "definition_line": 49,
+      "function": "codes.is_success",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "result": false,
+            "value": 299
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              53
+            ],
+            "return_line": 53
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "codes.is_redirect",
+      "definition_line": 56,
+      "function": "codes.is_redirect",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "codes.is_redirect",
+      "definition_line": 56,
+      "function": "codes.is_redirect",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "codes.is_redirect",
+      "definition_line": 56,
+      "function": "codes.is_redirect",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "result": false,
+            "value": 399
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              60
+            ],
+            "return_line": 60
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "codes.is_client_error",
+      "definition_line": 63,
+      "function": "codes.is_client_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "codes.is_client_error",
+      "definition_line": 63,
+      "function": "codes.is_client_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "codes.is_client_error",
+      "definition_line": 63,
+      "function": "codes.is_client_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "result": false,
+            "value": 499
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              67
+            ],
+            "return_line": 67
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "codes.is_server_error",
+      "definition_line": 70,
+      "function": "codes.is_server_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "codes.is_server_error",
+      "definition_line": 70,
+      "function": "codes.is_server_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "codes.is_server_error",
+      "definition_line": 70,
+      "function": "codes.is_server_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "result": false,
+            "value": 599
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              74
+            ],
+            "return_line": 74
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "codes.is_error",
+      "definition_line": 77,
+      "function": "codes.is_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "upstream"
+  },
+  {
+    "report": {
+      "contract": "codes.is_error",
+      "definition_line": 77,
+      "function": "codes.is_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "status": "VERIFIED"
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "VERIFIED"
+    },
+    "variant": "equivalent"
+  },
+  {
+    "report": {
+      "contract": "codes.is_error",
+      "definition_line": 77,
+      "function": "codes.is_error",
+      "paths": 1,
+      "results": {
+        "decision": {
+          "counterexample": {
+            "result": false,
+            "value": 599
+          },
+          "status": "REFUTED",
+          "trace": {
+            "branches": [],
+            "comparisons": [
+              81
+            ],
+            "return_line": 81
+          }
+        }
+      },
+      "schema": "proofkiwi-python/1",
+      "source": "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+      "status": "REFUTED"
+    },
+    "variant": "boundary edit"
+  },
+  {
+    "report": {
+      "contract": "matches",
+      "definition_line": 9,
+      "function": "matches",
+      "line": 9,
+      "reason": "Unsupported type annotation",
+      "results": {},
+      "schema": "proofkiwi-python/1",
+      "source": "vinidutraa/qinzora/8dab15003a180089a4b79f12c37e488a30c70f08/src/qinzora/engine.py",
+      "status": "UNSUPPORTED"
+    },
+    "variant": "unsupported control"
+  }
+]

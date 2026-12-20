@@ -14,7 +14,7 @@ checkout outside the repository being reviewed.
 
 ```sh
 SOURCE=$(mktemp -d)/ProofKiwi
-git clone --branch v0.8.0 --depth 1 https://github.com/vinidutraa/ProofKiwi.git "$SOURCE"
+git clone --branch v1.0.0 --depth 1 https://github.com/vinidutraa/ProofKiwi.git "$SOURCE"
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install "$SOURCE"

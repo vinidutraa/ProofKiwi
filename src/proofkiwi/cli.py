@@ -17,11 +17,13 @@ from .comparison import compare
 from .contracts import parse_contract
 from .evidence import history
 from .project import load_project
+from .python_check import prove
 from .repair import Parameter, repair
 from .reporting import markdown, review
 from .revisions import revision
 
 EXIT = {
+    "UNSUPPORTED": 4,
     "BLOCKED": 1,
     "APPROVED": 0,
     "OPTIMAL": 0,
@@ -93,11 +95,18 @@ def render(report: dict) -> None:
     print(f"{report['contract']}  {report['status']}")
     if "reason" in report:
         print(" ", report["reason"])
+        if "source" in report and "line" in report:
+            print(f"  at {report['source']}:{report['line']}")
     for name, result in report["results"].items():
         flags = [result[k] for k in ("previous_evidence", "evidence") if k in result]
         print(f"  {result['status']:12} {name}", *flags)
         if "counterexample" in result:
             print("    counterexample", json.dumps(result["counterexample"], sort_keys=True))
+        if "trace" in result:
+            trace = result["trace"]
+            print(f"    return {report['source']}:{trace['return_line']}")
+            for branch in trace["branches"]:
+                print(f"    condition {report['source']}:{branch['line']} -> {branch['taken']}")
         if "reason" in result:
             print("   ", result["reason"])
     for name in report.get("removed", []):
@@ -112,6 +121,12 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
     commands = parser.add_subparsers(dest="command", required=True)
+    proof = commands.add_parser("prove", help="check a pure Python function against a contract")
+    proof.add_argument("source", type=Path)
+    proof.add_argument("path", type=Path, help="JSON contract including result")
+    proof.add_argument("--function", required=True)
+    proof.add_argument("--timeout-ms", type=int, default=5000)
+    proof.add_argument("--json", action="store_true")
     server = commands.add_parser("mcp", help="serve read-only Git queries over stdio")
     server.add_argument("--root", type=Path, required=True)
     pr = commands.add_parser("review", help="generate a public Git review summary")
@@ -186,6 +201,14 @@ def run(args: argparse.Namespace) -> dict:
         return history(args.path, args.node)
     if args.command == "impact":
         return impact(load_project(args.path), args.node)
+    if args.command == "prove":
+        return prove(
+            args.source.read_text(encoding="utf8"),
+            str(args.source),
+            args.function,
+            args.path.read_text(encoding="utf8"),
+            args.timeout_ms,
+        )
     if not 1 <= args.timeout_ms <= 2147483647:
         raise ValueError("timeout must be between 1 and 2147483647 ms")
     if args.command == "freeze":
@@ -263,6 +286,10 @@ def main(argv: list[str] | None = None) -> int:
             "results": {},
             "reason": str(exc),
         }
+    if args.command == "prove":
+        report.setdefault("schema", "proofkiwi-python/1")
+        report.setdefault("source", str(args.source))
+        report.setdefault("function", args.function)
     if args.json:
         print(json.dumps(report, sort_keys=True))
     elif report.get("status") == "INVALID" and "reason" in report:

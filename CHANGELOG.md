@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+- Check pure Python function bodies against explicit preconditions and postconditions with `prove`.
+- Report source-linked counterexamples and distinguish unsupported targets with exit 4.
+- Add the same check to MCP and publish the [1.x interface contract](docs/compatibility.md).
+- Test eight upstream bodies, equivalent rewrites, synthetic boundary changes and an unsupported control.
+
 ## 0.9.0
 
 - Serve five read-only MCP tools against an immutable Git snapshot over stdio.

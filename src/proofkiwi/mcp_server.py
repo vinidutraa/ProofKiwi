@@ -59,6 +59,11 @@ def definition(name, description, required, optional=None):
 TOOLS = {
     tool.name: tool
     for tool in (
+        definition(
+            "prove",
+            "Check a committed Python body against a JSON contract.",
+            {"source": PATH, "function": NAME},
+        ),
         definition("check", "Check an individual JSON contract at a commit.", {}),
         definition("verify", "Verify all project goals without reading or writing a lock.", {}),
         definition("impact", "Trace a premise or goal to its dependents.", {"node": NAME}),

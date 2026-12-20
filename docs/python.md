@@ -1,0 +1,75 @@
+# Prove a Python function
+
+ProofKiwi translates the selected function body into a relation between its
+arguments and return value. Z3 searches for an input satisfying the assumptions
+and violating a guarantee. ProofKiwi parses the source without importing the
+module or calling the target.
+
+## A one-character change
+
+```sh
+proofkiwi prove examples/python/retry.py examples/python/retry.json --function present
+proofkiwi prove examples/python/retry.py examples/python/retry.json --function remaining
+proofkiwi prove examples/python/retry.py examples/python/retry.json --function off_by_one --json
+```
+
+The [first two bodies](../examples/python/retry.py) both verify. The third
+returns true at equality, violating the [contract](../examples/python/retry.json).
+The last command exits with code 1. Its witness has delay 360, TTL 360 and
+result true. Check `results.membership.trace.return_line` for the source location.
+
+## Write the contract
+
+Use the existing single-contract JSON format. Declare each input under its
+exact parameter name and add the reserved variable `result`. Inputs denote
+values at function entry even if a local assignment later rebinds the name.
+
+```json
+{
+  "name": "Retry window",
+  "variables": {"delay": "int", "ttl": "int", "result": "bool"},
+  "assumptions": {"valid_delay": "delay >= 0", "configured_ttl": "ttl == 360"},
+  "guarantees": {"membership": "result == (delay < ttl)"}
+}
+```
+
+Assumptions may mention only inputs. Each guarantee must mention the output.
+The checker rejects contradictory assumptions. A tautological postcondition
+can still pass. Review the assumptions and the strength of the claim.
+
+## Accepted grammar
+
+| Construct | Accepted subset |
+|---|---|
+| Selector | One top-level synchronous definition, or `Class.method` with a single plain `@staticmethod` or `@classmethod` marker and an unused class receiver |
+| Signature | Fixed positional parameters, optionally annotated with bare `int` or `bool`. Contract types are mandatory. Exact built-in values only |
+| Statements | Optional leading docstring, assignment to a single local name, `if` / `elif` / `else`, explicit value return |
+| Expressions | Declared names, integer and boolean literals, parentheses, unary minus, integer addition and subtraction, boolean `and`, `or`, `not`, same-type equality and inequality, integer order and comparison chains |
+
+Each condition must be boolean. Both operands of a boolean operation must
+be boolean. Every syntactic path must return, with no reads before assignment.
+Every branch is translated, including branches excluded by assumptions.
+No truncation or loop unrolling is used. Unsupported syntax includes calls,
+recursion, loops, floats, attributes, indexing, comprehensions, mutation of
+objects, arbitrary decorators, exceptions, default parameters and generators.
+Limits are 1 MiB of UTF-8 source, 1,024 AST nodes per target and 128 paths.
+Use a Python interpreter that understands the syntax of the entire module.
+
+## Interpretation and limits
+
+The solver checks the disjunction of all path conditions paired with their
+return equations. Paths are disjoint by construction. Refutations include
+parameter values, the computed result and a trace of branch choices and
+return location. Comparison lines are static locations within expressions
+on that path. Short-circuiting may skip a subexpression at runtime.
+
+The proof concerns the selected lexical body over mathematical integers and
+booleans. It assumes arguments of the declared types. It does not follow
+imports, dynamic dispatch, class construction, decorator execution, reassignment
+of the function name, interpreter optimizations or operator overrides.
+It makes no claim about the rest of the application. Git project audits do
+not automatically include Python proofs. Run `prove` separately for each body.
+The solver timeout is per query. Use process limits for untrusted inputs.
+
+See [compatibility and exit codes](compatibility.md) and the
+[upstream source experiments](../benchmarks/README.md#python-source-experiments).

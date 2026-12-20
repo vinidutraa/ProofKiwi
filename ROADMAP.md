@@ -3,8 +3,7 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.9 foram validadas localmente. As outras versões são propostas. Os comandos futuros
-descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
+As versões 0.1 a 1.0 foram implementadas e testadas. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
 
@@ -19,7 +18,7 @@ formato de arquivos, documentar a migração e testar a leitura das versões ant
 | 0.7 | Publicar avaliação reproduzível | Concluída |
 | 0.8 | Integrar agentes por uma skill | Concluída |
 | 0.9 | Expor consultas por MCP | Concluída |
-| 1.0 | Verificar funções de um subconjunto explícito de Python | Planejada |
+| 1.0 | Verificar funções de um subconjunto explícito de Python | Concluída |
 
 ## Caso de referência
 
@@ -205,18 +204,18 @@ aprovar, alterar a referência ou executar comandos arbitrários.
 
 ## v1.0 · Verificação de um subconjunto de Python
 
-**Entrega** — Vincular garantias a funções puras e publicar o limite de cobertura.
+**[Entrega](docs/python.md)** — Vincular garantias a funções puras e publicar o limite de cobertura.
 
-- Especificar uma gramática inicial com parâmetros inteiros e booleanos, expressões
+- [x] Especificar uma gramática inicial com parâmetros inteiros e booleanos, expressões
   suportadas, atribuições locais simples, condicionais e retorno explícito.
-- Extrair AST sem importar o módulo. Traduzir caminhos para expressões simbólicas
+- [x] Extrair AST sem importar o módulo. Traduzir caminhos para expressões simbólicas
   e preservar a origem de cada condição no arquivo e na linha correspondente.
-- Recusar chamadas externas, efeitos colaterais, laços, recursão, floats e outros nós
+- [x] Recusar chamadas externas, efeitos colaterais, laços, recursão, floats e outros nós
   fora do subconjunto. Diferenciar UNSUPPORTED de UNKNOWN e de REFUTED.
-- Validar a tradução com comparação contra CPython em funções controladas e
+- [x] Validar a tradução com comparação contra CPython em funções controladas e
   entradas geradas. Reproduzir testemunhas em fixtures confiáveis. Investigar qualquer
   divergência antes de marcar o recurso estável.
-- Publicar contrato de compatibilidade da CLI, formatos estáveis, guia de migração,
+- [x] Publicar contrato de compatibilidade da CLI, formatos estáveis, guia de migração,
   limites conhecidos, instalação a partir do pacote e resultados do benchmark.
 
 **Aceite** — Uma mudança de `<` para `<=` em uma função real gera o caso de igualdade

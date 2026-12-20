@@ -1,5 +1,5 @@
 <h1 align="center">🥝 ProofKiwi</h1>
-<p align="center"><strong>Both contracts passed. Which guarantees did you lose?</strong></p>
+<p align="center"><strong>Prove a Python function. Catch a weaker contract in review.</strong></p>
 
 <p align="center">
   <a href="https://github.com/vinidutraa/ProofKiwi/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/vinidutraa/ProofKiwi/actions/workflows/tests.yml/badge.svg?branch=main"></a>
@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#find-the-regression">Walkthrough</a> ·
+  <a href="docs/python.md">Python proofs</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="docs/agents.md">Agent skill</a> ·
   <a href="docs/mcp.md">MCP</a> ·
@@ -19,16 +19,18 @@
   <a href="ROADMAP.md">Roadmap (PT-BR)</a>
 </p>
 
-ProofKiwi checks whether a pull request weakens a guarantee, even when **both
-versions verify**. It uses [Z3](https://github.com/Z3Prover/z3) to find a
-counterexample, trace the assumptions behind it and compute the smallest
-allowed configuration change that restores the original guarantee.
+ProofKiwi uses [Z3](https://github.com/Z3Prover/z3) to check pure Python
+functions against explicit contracts. If a guarantee fails, you get the
+inputs, the returned value and the source line. If a pull request changes
+the contract too, ProofKiwi can show which inputs lost protection.
 
-An order service promises to recognize retries for 12 hours. A PR cuts cache
-retention to 6 hours and shortens the contract to match. **At minute 360,
-the cache entry expires and the new contract stops checking.**
+```diff
+- return delay < ttl
++ return delay <= ttl
+```
 
-![The original covers minutes 1–720. The candidate covers 1–359. A TTL of 721 restores the original window.](docs/retry-window.svg)
+**What breaks?** A retry at minute 360 is accepted exactly when the cache
+entry expires. ProofKiwi finds the boundary without a hand-written test case.
 
 ## Quickstart
 
@@ -40,7 +42,38 @@ git clone https://github.com/vinidutraa/ProofKiwi.git
 cd ProofKiwi
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
+python -m pip install .
+proofkiwi prove examples/python/retry.py examples/python/retry.json --function present
+```
+
+The [correct implementation](examples/python/retry.py) returns `VERIFIED`.
+Now check the one-character change against the [same contract](examples/python/retry.json).
+
+```sh
+proofkiwi prove examples/python/retry.py examples/python/retry.json --function off_by_one
+```
+
+```text
+Retry window  REFUTED
+  REFUTED      membership
+    counterexample {"delay": 360, "result": true, "ttl": 360}
+    return examples/python/retry.py:9
+```
+
+Exit 1 is expected. Try `--function remaining` to verify an equivalent
+implementation with a branch. Add `--json` for a machine-readable trace.
+
+[Supported Python](docs/python.md) · [Install a tagged wheel](docs/compatibility.md) · [Migration from 0.x](docs/compatibility.md#upgrade-from-0x)
+
+## When both contracts pass
+
+An order service promises to recognize retries for 12 hours. A PR cuts cache
+retention to 6 hours and shortens the retry window in the contract. Both
+versions verify independently. The new model no longer covers minutes 360–720.
+
+![The original covers minutes 1–720. The candidate covers 1–359. A TTL of 721 restores the original window.](docs/retry-window.svg)
+
+```sh
 bash examples/github/demo.sh
 ```
 
@@ -72,31 +105,8 @@ The comparison exits with code 1 when it finds the regression.
 
 </details>
 
-## Benchmarks
-
-What happens at the exact instant a cache entry expires? We ran both sides
-of a real cachetools change. **At age 1 with a TTL of 1, a hit became a miss.**
-The same boundary moved for every TTL we tried.
-
-| Executed project | Inputs per revision | Observed result |
-|---|---:|---|
-| [cachetools](https://github.com/tkem/cachetools/commit/91aa4c63f5716d8717ee2f898a01f40ce26986ae) | 460 | 20 membership decisions changed at expiration |
-| [HTTPX](https://github.com/encode/httpx/commit/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99) | 1,000 | 195 redirect classifications changed |
-| [Qinzora](https://github.com/vinidutraa/qinzora/tree/8dab15003a180089a4b79f12c37e488a30c70f08) | 480 | All sampled rate-limit decisions matched the model |
-
-Across five pinned revisions, the hand-written models matched 3,400 observed
-decisions. These samples cover specific behaviors. The upstream changes were
-intentional.
-
-In a separate **100-pair controlled evaluation**, ProofKiwi flagged all 60
-labelled regressions and raised four false alarms on unused symbol removals.
-Rechecking the candidate alone missed 40 regressions.
-
-[Reproduce the experiments](benchmarks/README.md) ·
-[Inspect results and errors](benchmarks/results/results.md) ·
-[Download raw data](benchmarks/results/raw.json)
-
-## Find the regression
+<details>
+<summary>Trace the regression and find the smallest safe repair</summary>
 
 **1. Verify each version on its own.** Both commands return `VERIFIED`.
 
@@ -149,6 +159,45 @@ whether a smaller change could work. Here, none can. The files stay unchanged.
 Try lowering the upper bound to `--allow ttl=1:700`. The result becomes
 `INFEASIBLE`. Without `--protect`, the revised contract already passes at 360.
 
+</details>
+
+## Benchmarks
+
+### Python source checks
+
+We checked eight function bodies from CPython, Tomli and HTTPX. All eight
+originals and eight equivalent rewrites verified. ProofKiwi refuted all
+eight **synthetic boundary edits**. For example, changing CPython's
+[`operator.lt`](https://github.com/python/cpython/blob/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py#L29)
+to accept equality produced `a = b = 0` on line 29. A Qinzora function using
+domain objects returned `UNSUPPORTED`.
+
+[Inspect the 25 reports](benchmarks/results/python.json) · [Reproduce the source checks](benchmarks/README.md#python-source-experiments)
+
+### Historical behavior
+
+What happens at the exact instant a cache entry expires? We ran both sides
+of a real cachetools change. **At age 1 with a TTL of 1, a hit became a miss.**
+The same boundary moved for every TTL we tried.
+
+| Executed project | Inputs per revision | Observed result |
+|---|---:|---|
+| [cachetools](https://github.com/tkem/cachetools/commit/91aa4c63f5716d8717ee2f898a01f40ce26986ae) | 460 | 20 membership decisions changed at expiration |
+| [HTTPX](https://github.com/encode/httpx/commit/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99) | 1,000 | 195 redirect classifications changed |
+| [Qinzora](https://github.com/vinidutraa/qinzora/tree/8dab15003a180089a4b79f12c37e488a30c70f08) | 480 | All sampled rate-limit decisions matched the model |
+
+Across five pinned revisions, the hand-written models matched 3,400 observed
+decisions. These samples cover specific behaviors. The upstream changes were
+intentional.
+
+In a separate **100-pair controlled evaluation**, ProofKiwi flagged all 60
+labelled regressions and raised four false alarms on unused symbol removals.
+Rechecking the candidate alone missed 40 regressions.
+
+[Reproduce the experiments](benchmarks/README.md) ·
+[Inspect results and errors](benchmarks/results/results.md) ·
+[Download raw data](benchmarks/results/raw.json)
+
 ## Review a pull request
 
 Run the same check locally from the repository root. Replace the second
@@ -179,7 +228,7 @@ remains with the reviewer.
 
 ### Connect an MCP client
 
-The [local MCP server](docs/mcp.md) lets a client verify committed contracts,
+The [local MCP server](docs/mcp.md) lets a client check Python functions, verify contracts,
 trace dependencies, compare revisions and request a repair. It reads a fixed
 Git snapshot and never writes evidence or approves a change.
 
@@ -194,6 +243,7 @@ Use Python 3.10+ on macOS or Linux for this optional integration.
 
 | Question | Command | Evidence |
 |---|---|---|
+| Does the function meet its contract? | [`prove`](docs/python.md) | A verdict or a source-linked witness |
 | Does the model hold? | `check` · `verify` | A verdict for each goal and counterexamples for failures |
 | Which assumptions matter? | `impact` · `explain` | Dependency paths and a reduced set of supporting premises |
 | What changed? | `diff` | Input coverage, claim strength and replay under the new settings |
@@ -222,19 +272,20 @@ for a particular proof, run `proofkiwi explain examples/store/project.json order
 
 ## What a proof covers
 
-ProofKiwi checks explicit JSON models over integers and booleans. A successful
-check establishes a guarantee under the supplied assumptions. You still need
-to confirm that your application implements those assumptions.
+`prove` checks a selected function body over exact integers and booleans.
+It handles local assignments, branching and explicit returns. Calls, loops,
+floats and object access fall outside [the supported subset](docs/python.md).
+Source analysis never imports the target module.
 
-Start with a [single contract](examples/cache.json) for one rule or a
-[project manifest](examples/store/project.json) for dependencies and configuration.
-The [CLI reference](docs/reference.md) covers syntax, exit codes, cache trust,
-solver timeouts and repair limits.
+A successful check depends on the supplied assumptions. The Git review
+workflow compares explicit project models. Run `prove` separately to check
+the corresponding Python code.
 
 ## Contributing
 
 ```sh
 python -m unittest discover -s tests -v
+python -m unittest discover -s benchmarks/tests -v
 ```
 
 The [review tests](tests/test_reporting.py) exercise real Git histories.

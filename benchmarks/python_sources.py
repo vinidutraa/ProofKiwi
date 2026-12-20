@@ -1,0 +1,133 @@
+"""Check pinned upstream source files and controlled edits without importing them."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from urllib.request import urlopen
+
+from proofkiwi.python_check import prove
+
+SOURCES = {
+    "cpython": (
+        "python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Lib/operator.py",
+        "b2af20f67667203c1730e686cc5d0427becc94db4c97f1d3efe3ed2158473f6a",
+    ),
+    "httpx": (
+        "encode/httpx/a761e17abc9649d62dd1ff4c9df975c5ed1c6f99/httpx/_status_codes.py",
+        "f69ef5710ea3ac64aafe4547ce84d1f10dcc39ebeaeb3dd6280d64625d923d66",
+    ),
+    "tomli": (
+        "hukkin/tomli/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py",
+        "3e782f1bc85639ecef630ae686df3d849f2bedd2e9c987d8f5109a5a154df131",
+    ),
+    "qinzora": (
+        "vinidutraa/qinzora/8dab15003a180089a4b79f12c37e488a30c70f08/src/qinzora/engine.py",
+        "a3027c70d06d3c42456133d01cea62f00c9b9ea62c297a4468cf2bce928b6e43",
+    ),
+}
+
+
+def fetch(name):
+    path, digest = SOURCES[name]
+    with urlopen(f"https://raw.githubusercontent.com/{path}", timeout=30) as response:
+        raw = response.read(1024**2 + 1)
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError(f"Unexpected source for {name}")
+    return raw.decode("utf8")
+
+
+def cases():
+    yield (
+        "cpython",
+        "lt",
+        ["a", "b"],
+        "b > a",
+        "return a < b",
+        "return a <= b",
+        "return b > a",
+    )
+    yield (
+        "tomli",
+        "is_unicode_scalar_value",
+        ["codepoint"],
+        "0 <= codepoint < 1114112 and not (55296 <= codepoint < 57344)",
+        "codepoint <= 55295",
+        "codepoint < 55295",
+        "codepoint < 55296",
+    )
+    for kind, low, high in [
+        ("informational", 100, 199),
+        ("success", 200, 299),
+        ("redirect", 300, 399),
+        ("client_error", 400, 499),
+        ("server_error", 500, 599),
+        ("error", 400, 599),
+    ]:
+        yield (
+            "httpx",
+            "codes.is_" + kind,
+            ["value"],
+            f"{low} <= value < {high + 1}",
+            f"{low} <= value <= {high}",
+            f"{low} <= value < {high}",
+            f"{low} <= value < {high + 1}",
+        )
+
+
+def run():
+    source = {k: fetch(k) for k in SOURCES}
+    results = []
+    for repo, name, params, predicate, original, mutant, rewrite in cases():
+        if source[repo].count(original) != 1:
+            raise ValueError(f"Ambiguous change in {name}")
+        contract = json.dumps(
+            {
+                "name": name,
+                "variables": {**dict.fromkeys(params, "int"), "result": "bool"},
+                "assumptions": {},
+                "guarantees": {"decision": f"result == ({predicate})"},
+            }
+        )
+        for label, edit, expected in [
+            ("upstream", original, "VERIFIED"),
+            ("equivalent", rewrite, "VERIFIED"),
+            ("boundary edit", mutant, "REFUTED"),
+        ]:
+            report = prove(
+                source[repo].replace(original, edit), SOURCES[repo][0], name, contract
+            )
+            if report["status"] != expected:
+                raise AssertionError(report)
+            if label == "boundary edit":
+                case = report["results"]["decision"]["counterexample"]
+                if repo == "cpython" and case["a"] != case["b"]:
+                    raise AssertionError(case)
+            results.append({"variant": label, "report": report})
+    # A domain object cannot be treated as an integer. Exercise the refusal path.
+    report = prove(
+        source["qinzora"],
+        SOURCES["qinzora"][0],
+        "matches",
+        json.dumps(
+            {
+                "name": "Unsupported domain objects",
+                "variables": {"policy": "int", "event": "int", "result": "bool"},
+                "assumptions": {},
+                "guarantees": {"decision": "result"},
+            }
+        ),
+    )
+    if report["status"] != "UNSUPPORTED":
+        raise AssertionError(report)
+    results.append({"variant": "unsupported control", "report": report})
+    return results
+
+
+if __name__ == "__main__":
+    output = Path("benchmarks/local/python.json")
+    output.parent.mkdir(exist_ok=True, parents=True)
+    reports = run()
+    output.write_text(json.dumps(reports, indent=2, sort_keys=True) + "\n")
+    print(f"{len(reports)} expected outcomes written to {output}")

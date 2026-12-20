@@ -78,6 +78,8 @@ class Integration(GitFixture):
                 await proc.wait()
 
     def test_read_only_sessions(self):
+        for filename in ("retry.py", "retry.json"):
+            Path(filename).write_bytes((STORE.parent / "python" / filename).read_bytes())
         Path("one.json").write_bytes((STORE.parent / "cache-regression.json").read_bytes())
         Path("malformed.json").write_text("PRIVATE_VALUE")
         Path("link.json").symlink_to(self.external / "secret.json")
@@ -102,7 +104,8 @@ class Integration(GitFixture):
         async with connect() as client, connect() as other:
             tools = (await client.list_tools()).tools
             self.assertEqual(
-                {t.name for t in tools}, {"verify", "check", "impact", "repair", "diff"}
+                {t.name for t in tools},
+                {"verify", "check", "impact", "repair", "diff", "prove"},
             )
             self.assertTrue(all(t.annotations.readOnlyHint for t in tools))
             args = {"path": "project.json"}
@@ -116,6 +119,11 @@ class Integration(GitFixture):
             witness = a.structuredContent["report"]["results"][GOAL]["counterexample"]
             self.assertIn(witness["delay"], range(360, 721))
             for tool, fields, cli in [
+                (
+                    "prove",
+                    {"source": "retry.py", "path": "retry.json", "function": "off_by_one"},
+                    ["prove", "retry.py", "retry.json", "--function", "off_by_one"],
+                ),
                 ("check", {"path": "one.json"}, ["check", "one.json"]),
                 (
                     "impact",
@@ -142,6 +150,10 @@ class Integration(GitFixture):
 
             for tool, fields in [
                 ("approve", args),
+                (
+                    "prove",
+                    {"path": "retry.json", "source": "../outside.py", "function": "present"},
+                ),
                 ("verify", dict(args, approval="PRIVATE_VALUE")),
                 ("check", {"path": "../secret.json"}),
                 ("check", {"path": "link.json"}),

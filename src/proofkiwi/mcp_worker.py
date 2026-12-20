@@ -15,6 +15,7 @@ from .checker import check
 from .comparison import compare
 from .contracts import parse_contract
 from .policy import manifest_path
+from .python_check import prove
 from .repair import Parameter, repair
 from .revisions import git, git_reader, resolve, revision
 
@@ -34,6 +35,20 @@ def query(tool: str, args: dict, tip: str) -> dict:
     sha = commit(args.get("revision", tip), tip)
     path = manifest_path(args["path"])
     timeout = args.get("timeout_ms", 3000)
+    if tool == "prove":
+        read = git_reader(sha)
+        source = PurePosixPath(args["source"])
+        report = prove(
+            read(source, suffix=".py"),
+            str(source),
+            args["function"],
+            read(PurePosixPath(path)),
+            timeout,
+        )
+        if report["status"] == "INVALID":
+            raise ValueError("Invalid proof input")
+        report.pop("reason", None)
+        return report
     if tool == "check":
         return check(parse_contract(git_reader(sha)(PurePosixPath(path))), timeout)
     _, project = revision("git:" + sha, path)

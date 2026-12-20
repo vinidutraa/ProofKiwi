@@ -1,5 +1,5 @@
 include CHANGELOG.md ROADMAP.md
-recursive-include examples *.json *.yml *.sh
+recursive-include examples *.json *.yml *.sh *.py
 recursive-include tests *.py
 recursive-include docs *.md *.svg
 recursive-include .github/workflows *.yml

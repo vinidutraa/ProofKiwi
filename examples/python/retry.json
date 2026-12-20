@@ -1,0 +1,6 @@
+{
+  "name": "Retry window",
+  "variables": {"delay": "int", "ttl": "int", "result": "bool"},
+  "assumptions": {"valid_delay": "delay >= 0", "configured_ttl": "ttl == 360"},
+  "guarantees": {"membership": "result == (delay < ttl)"}
+}

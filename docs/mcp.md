@@ -2,7 +2,7 @@
 
 Connect a trusted [Model Context Protocol](https://modelcontextprotocol.io/) client
 to a reviewed Git repository. The optional server uses the Python MCP SDK over
-stdio. It exposes five read-only operations and has no network listener.
+stdio. It exposes six read-only operations and has no network listener.
 
 ## Start from a checkout
 
@@ -46,6 +46,7 @@ selected revision. A repair suggestion does not authorize a change.
 
 | Tool | Input in addition to the relative JSON path | Report |
 |---|---|---|
+| `prove` | Single contract at `path`, relative Python `source`, `function` selector | [Function proof](python.md) and witness trace |
 | `check` | Single contract at `path` | Per-guarantee verdicts and witnesses |
 | `verify` | Project at `path` | Fresh goal checks, without lock access |
 | `impact` | `node` | Source and downstream paths |
@@ -64,7 +65,7 @@ tool call. Invalid input and resource failures return a generic tool error.
 
 - Grant access only to a trusted local Git repository and its history.
   Git configuration, object storage and the installed interpreter must be
-  trustworthy. The server reads regular committed JSON blobs directly,
+  trustworthy. The server reads regular committed JSON and Python blobs directly,
   rejecting symlinks, absolute paths and parent traversal. No checkout,
   approval, shell, write or arbitrary Git tool is exposed.
 - Results can contain private witnesses and source metadata. Use a client

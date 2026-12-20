@@ -57,8 +57,8 @@ def git_reader(commit: str):
     """Share a single byte budget across all input files for one model."""
     budget = 4 * 1024 * 1024
 
-    def read(path: PurePosixPath) -> str:
-        if path.is_absolute() or ".." in path.parts or path.suffix != ".json":
+    def read(path: PurePosixPath, *, suffix: str = ".json") -> str:
+        if path.is_absolute() or ".." in path.parts or path.suffix != suffix:
             raise ValueError(f"invalid Git input path: {path}")
         entry = git("ls-tree", "-z", commit, "--", ":(literal)" + str(path))
         if not entry.startswith(("100644 blob ", "100755 blob ")):

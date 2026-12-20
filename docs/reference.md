@@ -2,6 +2,8 @@
 
 [Back to the walkthrough](../README.md) · Run commands from the repository root.
 
+See [Python proofs](python.md), [MCP](mcp.md) and [1.x compatibility](compatibility.md).
+
 ## Repair settings
 
 - Each `--allow NAME=MIN:MAX[:WEIGHT]` grants permission to vary one extracted
@@ -190,7 +192,7 @@ reason or counterexample fields. Unconstrained variables may receive arbitrary v
 The checker trusts the supplied model. A passing report says nothing about
 whether the implementation enforces those assumptions. Contradictory assumptions
 are rejected, but trivial guarantees and unreachable implication branches can
-still pass. Automatic extraction from application source is outside this release.
+still pass. Use [prove](python.md) to bind a contract to a supported Python function.
 Use trusted, small inputs. Solver timeouts do not limit parsing or total memory.
 
 ## Git review
