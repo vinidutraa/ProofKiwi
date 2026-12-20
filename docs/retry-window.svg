@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 286" width="960" height="286" role="img" aria-labelledby="title desc">
+  <title id="title">Both contracts verify. The revised contract loses 361 retry times.</title>
+  <desc id="desc">The original protects minutes 1 through 720. The candidate protects minutes 1 through 359. A cache lifetime of 721 minutes restores the original window.</desc>
+  <defs>
+    <pattern id="gap" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="10" height="10" fill="#482d32"/>
+      <path d="M0 0V10" stroke="#f09782" stroke-width="3" opacity=".48"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="286" rx="18" fill="#111c21"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="36" y="44" fill="#f4f8f8" font-size="24" font-weight="bold">Retry coverage</text>
+    <text x="924" y="44" text-anchor="end" fill="#ffab92" font-size="20" font-weight="bold">361 retry times lost</text>
+    <g font-size="17" fill="#b5c9cd">
+      <text x="184" y="93">1 min</text>
+      <text x="492" y="93" text-anchor="middle" fill="#ffab92">360 min</text>
+      <text x="800" y="93" text-anchor="end">720 min</text>
+    </g>
+    <g font-size="18" font-weight="bold" fill="#ecf4f2">
+      <text x="36" y="132">Original</text>
+      <text x="36" y="183">Candidate</text>
+      <text x="36" y="234">Repaired</text>
+    </g>
+    <g fill="#b0df71">
+      <rect x="184" y="112" width="616" height="28" rx="6"/>
+      <rect x="184" y="163" width="308" height="28" rx="6"/>
+      <rect x="184" y="214" width="616" height="28" rx="6"/>
+    </g>
+    <rect x="492" y="163" width="308" height="28" fill="url(#gap)" rx="5"/>
+    <path d="M492 102V253" stroke="#ffab92" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle cx="492" cy="177" r="6" fill="#ffab92" stroke="#111c21" stroke-width="3"/>
+    <g font-size="17" font-weight="bold" text-anchor="end" fill="#c6eaa0">
+      <text x="924" y="132">Verified</text>
+      <text x="924" y="183">Verified</text>
+      <text x="924" y="234">TTL 721</text>
+    </g>
+  </g>
+</svg>

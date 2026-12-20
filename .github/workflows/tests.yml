@@ -27,6 +27,7 @@ jobs:
       - run: proofkiwi explain examples/store/project.json orders.retry_safe --json
       - run: proofkiwi diff HEAD . --project examples/store/project.json --json
       - run: proofkiwi repair examples/store/project.json orders.retry_safe --allow ttl=1:1440 --json
+      - run: bash examples/github/demo.sh
       - run: python -m pip check
 
   quality:

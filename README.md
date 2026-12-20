@@ -1,5 +1,5 @@
 <h1 align="center">🥝 ProofKiwi</h1>
-<p align="center"><strong>Both versions passed. Which guarantees did you lose?</strong></p>
+<p align="center"><strong>Both contracts passed. Which guarantees did you lose?</strong></p>
 
 <p align="center">
   <a href="https://github.com/vinidutraa/ProofKiwi/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/vinidutraa/ProofKiwi/actions/workflows/tests.yml/badge.svg?branch=main"></a>
@@ -9,32 +9,23 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#find-the-regression">Run the example</a> ·
+  <a href="#find-the-regression">Walkthrough</a> ·
+  <a href="docs/github-actions.md">GitHub Actions</a> ·
   <a href="docs/reference.md">CLI reference</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="ROADMAP.md">Roadmap (PT-BR)</a>
 </p>
 
-ProofKiwi is a local CLI that compares **what two versions of a contract guarantee**.
-It uses [Z3](https://github.com/Z3Prover/z3) to find an input that lost protection,
-trace the assumptions behind it, and calculate the smallest allowed configuration change that restores it.
+ProofKiwi checks whether a pull request weakens a guarantee, even when **both
+versions verify**. It uses [Z3](https://github.com/Z3Prover/z3) to find a
+counterexample, trace the assumptions behind it and compute the smallest
+allowed configuration change that restores the original guarantee.
 
-## The retry that disappeared
+An order service promises to recognize retries for 12 hours. A PR cuts cache
+retention to 6 hours and shortens the contract to match. **At minute 360,
+the cache entry expires and the new contract stops checking.**
 
-An order service remembers processed requests so it can recognize retries.
-A change cuts cache retention from 24 hours to 6 hours. The same change
-shortens the retry window in the contract. Both versions still verify.
-
-| What gets checked | Last retry covered by the contract | Cache expires at | Result |
-|---|---:|---:|---|
-| [Original contract](examples/store/project.json) | 720 min | 1,440 min | 🟢 Verified |
-| [Revised contract](examples/short-window/project.json) | 359 min | 360 min | 🟢 Verified |
-| Original contract with revised settings | 720 min | 360 min | 🔴 Refuted |
-| Original contract with suggested repair | 720 min | **721 min** | 🟢 Verified |
-
-**A retry at minute 360 exposes the regression.** The cache entry has just expired,
-and the revised contract stopped checking one minute earlier. ProofKiwi can find
-this gap even though the rule itself, `delay < ttl`, never changed.
+![The original covers minutes 1–720. The candidate covers 1–359. A TTL of 721 restores the original window.](docs/retry-window.svg)
 
 ## Quickstart
 
@@ -47,7 +38,36 @@ cd ProofKiwi
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
+bash examples/github/demo.sh
 ```
+
+The [demo](examples/github/demo.sh) creates two commits in a temporary
+repository, runs the PR check and cleans up. A **BLOCKED** review is the
+expected result. Here is an excerpt from one run.
+
+| Goal | Finding | Candidate | Witness |
+|---|---|---|---|
+| `cache.covers_window` | REFUTED, WEAKENED | VERIFIED | replay `hidden` |
+| `orders.retry_safe` | REFUTED, NARROWED, restricted premises | VERIFIED | replay `{"delay": 507}` |
+
+The service promised to handle a retry after 507 minutes. The new cache forgot
+the order after 360. Any whole minute from 360 through 720 exposes the gap.
+The demo allows only `delay` in the public report.
+
+<details>
+<summary>Windows PowerShell</summary>
+
+```powershell
+git clone https://github.com/vinidutraa/ProofKiwi.git
+cd ProofKiwi
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\proofkiwi.exe diff examples/store examples/short-window
+```
+
+The comparison exits with code 1 when it finds the regression.
+
+</details>
 
 ## Find the regression
 
@@ -72,7 +92,7 @@ The report separates three findings that matter in review.
 | `NARROWED` · retry inputs | The revised contract excludes retries from minute 360 through 720. |
 | `REFUTED` · original guarantee | Replaying the original window against the new TTL produces a counterexample. |
 
-Z3 can return any failing minute in that interval. The unrelated tenant rule still passes.
+The unrelated tenant rule still passes. You can inspect the [original](examples/store/project.json) and [revised](examples/short-window/project.json) models side by side.
 
 **3. Keep the original requirement and vary only the TTL.**
 
@@ -104,21 +124,31 @@ Try lowering the upper bound to `--allow ttl=1:700`. The result becomes
 
 ## Review a pull request
 
-[SpecVeto](docs/specveto.md) rechecks the original requirements directly from
-Git. Even a change that replaces both the contract and its cached evidence
-must pass the comparison. Run this self-check, then replace the second
-`HEAD` with a candidate commit.
+Run the same check locally from the repository root. Replace the second
+`HEAD` with the commit under review.
 
 ```sh
-proofkiwi audit --base HEAD --head HEAD --project examples/store/project.json
+proofkiwi review --base HEAD --head HEAD --project examples/store/project.json
 ```
 
-For a detailed comparison, run `diff` from the repository root.
-Both revisions must contain the project manifest at the specified path.
+[Set up GitHub Actions](docs/github-actions.md) to get a Markdown summary
+and a versioned JSON artifact. Start in advisory mode, then require the
+check when the team is ready. The review job reads committed JSON directly
+from Git. It never checks out the candidate or reuses its cached evidence.
 
-```sh
-proofkiwi diff v0.2.0 HEAD --project examples/store/project.json --json
-```
+## How it works
+
+| Question | Command | Evidence |
+|---|---|---|
+| Does the model hold? | `check` · `verify` | A verdict for each goal and counterexamples for failures |
+| Which assumptions matter? | `impact` · `explain` | Dependency paths and a reduced set of supporting premises |
+| What changed? | `diff` | Input coverage, claim strength and replay under the new settings |
+| Can we keep the original promise? | `repair --protect` | A bounded configuration change and an optimality check |
+| Who controls the baseline? | [`freeze` · `audit`](docs/specveto.md) | A verified Git revision and scoped, expiring review decisions |
+| What should reviewers see? | [`review`](docs/github-actions.md) | A public summary with a command to reproduce the result |
+
+<details>
+<summary>Trace the retry guarantee back to its configuration</summary>
 
 To see which guarantees depend on a setting, follow its path through the project.
 
@@ -134,6 +164,8 @@ cache.retention -> cache.covers_window -> orders.retry_safe
 The dependency graph tracks possible impact. To see which assumptions suffice
 for a particular proof, run `proofkiwi explain examples/store/project.json orders.retry_safe`.
 
+</details>
+
 ## What a proof covers
 
 ProofKiwi checks explicit JSON models over integers and booleans. A successful
@@ -145,12 +177,13 @@ Start with a [single contract](examples/cache.json) for one rule or a
 The [CLI reference](docs/reference.md) covers syntax, exit codes, cache trust,
 solver timeouts and repair limits.
 
-## Development
+## Contributing
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
+The [review tests](tests/test_reporting.py) exercise real Git histories.
 The [comparison tests](tests/test_comparison.py) reproduce lost coverage.
 The [repair tests](tests/test_repair.py) compare solver results with exhaustive
 search on small domains. [Report a reproducible issue](https://github.com/vinidutraa/ProofKiwi/issues/new)

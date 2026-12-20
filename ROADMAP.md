@@ -3,19 +3,19 @@
 **Objetivo** — Mostrar em um pull request qual garantia mudou, qual premissa explica
 a mudança e como recuperar a garantia original sem alterar silenciosamente o requisito.
 
-As versões 0.1 a 0.5 foram validadas localmente. As outras versões são propostas. Os comandos futuros
+As versões 0.1 a 0.6 foram validadas localmente. As outras versões são propostas. Os comandos futuros
 descrevem a experiência desejada. Cada versão parte da anterior e mantém os exemplos
 de regressão. Correções compatíveis saem como versões de patch. Antes de alterar o
 formato de arquivos, documentar a migração e testar a leitura das versões anteriores.
 
 | Versão | Entrega verificável | Estado |
 |---|---|---|
-| 0.1 | Verificar um contrato e produzir um contraexemplo | Concluída localmente |
-| 0.2 | Explicar dependências e invalidar evidências | Concluída localmente |
-| 0.3 | Comparar contratos de duas revisões | Concluída localmente |
-| 0.4 | Recuperar garantias por ajustes permitidos | Concluída localmente |
+| 0.1 | Verificar um contrato e produzir um contraexemplo | Concluída |
+| 0.2 | Explicar dependências e invalidar evidências | Concluída |
+| 0.3 | Comparar contratos de duas revisões | Concluída |
+| 0.4 | Recuperar garantias por ajustes permitidos | Concluída |
 | 0.5 | Proteger a referência aprovada | Concluída |
-| 0.6 | Revisar pull requests no GitHub | Planejada |
+| 0.6 | Revisar pull requests no GitHub | Concluída |
 | 0.7 | Publicar avaliação reproduzível | Planejada |
 | 0.8 | Integrar agentes por uma skill | Planejada |
 | 0.9 | Expor consultas por MCP | Planejada |
@@ -118,13 +118,13 @@ Proibir reduzir a janela de reenvio como reparo de configuração.
 
 **Entregue** — [SpecVeto](docs/specveto.md) com `proofkiwi freeze` e `proofkiwi audit --base main`.
 
-- Registrar requisitos aprovados, escopo e revisão de origem. Usar uma referência
+- [x] Registrar requisitos aprovados, escopo e revisão de origem. Usar uma referência
   protegida fora do controle da alteração em análise.
-- Bloquear remoção de garantias, redução de domínio, premissas adicionais sem
+- [x] Bloquear remoção de garantias, redução de domínio, premissas adicionais sem
   evidência e substituição por tautologias que percam proteção.
-- Separar mudanças equivalentes de mudanças intencionais que exigem aprovação.
+- [x] Separar mudanças equivalentes de mudanças intencionais que exigem aprovação.
   Vincular a exceção ao conteúdo exato, justificativa, responsável e validade.
-- Invalidar aprovação após nova alteração do conteúdo. Auditar também a política de
+- [x] Invalidar aprovação após nova alteração do conteúdo. Auditar também a política de
   verificação e distinguir erro de configuração de regressão comprovada.
 
 **Aceite** — Uma alteração simultânea do contrato e do lockfile no PR não substitui
@@ -133,16 +133,16 @@ vinculada a outro commit não autoriza a alteração.
 
 ## v0.6 · GitHub Actions e revisão de PR
 
-**Uso planejado** — Instalar um workflow reutilizável que execute a auditoria da v0.5.
+**Entregue** — [Workflow reutilizável](docs/github-actions.md) e comando `proofkiwi review`.
 O workflow inicial em `.github/workflows/tests.yml` testa o próprio pacote.
 
-- Obter a base e a revisão candidata por identificadores imutáveis. Usar a ferramenta
+- [x] Obter a base e a revisão candidata por identificadores imutáveis. Usar a ferramenta
   de uma versão confiável e ler contratos do PR como dados.
-- Rodar com acesso de leitura, sem segredos em forks, orçamento de tempo e memória.
+- [x] Rodar com acesso de leitura, sem segredos em forks, orçamento de tempo e memória.
   Separar a publicação opcional de comentários da análise.
-- Gerar resumo Markdown e JSON versionado com referência, local, testemunha reduzida,
+- [x] Gerar resumo Markdown e JSON versionado com referência, local, testemunha reduzida,
   garantias afetadas e comando de reprodução. Remover campos sensíveis.
-- Permitir modo informativo e modo obrigatório. Bloquear inconsistência, perda ou
+- [x] Permitir modo informativo e modo obrigatório. Bloquear inconsistência, perda ou
   resultado inconclusivo no modo obrigatório. Testar base indisponível.
 
 **Aceite** — Reproduzir o mesmo resultado localmente e no CI em PRs de demonstração

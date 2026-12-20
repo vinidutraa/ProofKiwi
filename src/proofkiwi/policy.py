@@ -23,7 +23,7 @@ def manifest_path(value: str) -> str:
         path.is_absolute()
         or ".." in path.parts
         or path.suffix != ".json"
-        or value.startswith("-")
+        or str(path).startswith("-")
     ):
         raise ValueError("expected a repository-relative JSON file")
     if git("rev-parse", "--show-prefix").strip():

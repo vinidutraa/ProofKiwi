@@ -196,3 +196,4 @@ Use trusted, small inputs. Solver timeouts do not limit parsing or total memory.
 ## Git review
 
 See [SpecVeto](specveto.md) for `freeze`, `audit`, approval scope and exit codes.
+See [GitHub Actions](github-actions.md) for `review`, public reports and enforcement modes.

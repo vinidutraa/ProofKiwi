@@ -18,6 +18,7 @@ from .contracts import parse_contract
 from .evidence import history
 from .project import load_project
 from .repair import Parameter, repair
+from .reporting import markdown, review
 from .revisions import revision
 
 EXIT = {
@@ -111,6 +112,15 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
     commands = parser.add_subparsers(dest="command", required=True)
+    pr = commands.add_parser("review", help="generate a public Git review summary")
+    pr.add_argument("--base", required=True)
+    pr.add_argument("--head", default="HEAD")
+    pr.add_argument("--project", default="project.json")
+    pr.add_argument("--mode", choices=("enforce", "advisory"), default="enforce")
+    pr.add_argument("--timeout-ms", type=int, default=5000)
+    pr.add_argument("--show", action="append", default=[], help="allow a public witness symbol")
+    pr.add_argument("--summary", type=Path, help="append Markdown to a job summary")
+    pr.add_argument("--json", action="store_true")
     capture = commands.add_parser("freeze", help="emit a verified Git baseline as JSON")
     capture.add_argument("--base", default="HEAD")
     capture.add_argument("--project", default="project.json")
@@ -216,6 +226,25 @@ def run(args: argparse.Namespace) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
+    if args.command == "review":
+        report = review(
+            args.base, args.head, args.project, args.mode, args.timeout_ms, args.show
+        )
+        summary = markdown(report)
+        print(
+            json.dumps(report, sort_keys=True) if args.json else summary,
+            end="\n" if args.json else "",
+        )
+        if args.summary:
+            try:
+                with args.summary.open("a", encoding="utf8") as stream:
+                    stream.write(summary)
+            except OSError:
+                print("Cannot write review summary", file=sys.stderr)
+                return 2
+        if args.mode == "advisory" and report["status"] in ("BLOCKED", "UNKNOWN"):
+            return 0
+        return EXIT[report["status"]]
     try:
         report = run(args)
     except (OSError, ValueError, RecursionError, z3.Z3Exception) as exc:

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Add `review` with Markdown summaries, versioned JSON and reproducible Git commands.
+- Run a reusable read-only GitHub Actions check in advisory or enforcing mode.
+- Withhold candidate-only identifiers and witness values by default.
+- Include an optional, separate comment workflow that updates its own link on reruns.
+
 ## 0.5.0
 
 - Freeze verified Git baselines and audit commits with SpecVeto, independently of cached evidence.

@@ -1,0 +1,99 @@
+name: ProofKiwi
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Full base commit ID (defaults to the selected revision)
+        type: string
+      head:
+        description: Full candidate commit ID (defaults to the selected revision)
+        type: string
+  workflow_call:
+    inputs:
+      tool_sha:
+        description: Reviewed ProofKiwi commit ID
+        required: true
+        type: string
+      project:
+        required: true
+        type: string
+      mode:
+        type: string
+        default: enforce
+      show:
+        description: One public witness variable (optional)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha || inputs.head || github.sha }}
+      ENGINE: ${{ inputs.tool_sha || github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - name: Require immutable inputs
+        run: |
+          for sha in "$ENGINE" "$BASE" "$HEAD"; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          done
+          if [[ "$GITHUB_REPOSITORY" != vinidutraa/ProofKiwi ]]; then
+            [[ "$GITHUB_EVENT_NAME" == pull_request ]] || exit 2
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: vinidutraa/ProofKiwi
+          ref: ${{ env.ENGINE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install the reviewed engine
+        run: |
+          test "$(git rev-parse HEAD)" = "$ENGINE"
+          python -m pip install . z3-solver==4.16.0.0
+      - name: Fetch both commits without a checkout
+        env:
+          READ_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/input"
+          cd "$RUNNER_TEMP/input"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$READ_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          target="$HEAD"
+          if [[ -n "$PR_NUMBER" ]]; then
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || exit 2
+            target="refs/pull/$PR_NUMBER/head"
+          fi
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$target" "$BASE"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD"
+          test "$(git rev-parse --verify "$BASE^{commit}")" = "$BASE"
+      - name: Compare guarantees
+        env:
+          MANIFEST: ${{ inputs.project || 'examples/store/project.json' }}
+          MODE: ${{ inputs.mode || 'enforce' }}
+          SHOW: ${{ inputs.show }}
+        run: |
+          cd "$RUNNER_TEMP/input"
+          ulimit -v 1048576
+          options=()
+          if [[ -n "$SHOW" ]]; then options+=(--show "$SHOW"); fi
+          timeout 180s python -I -m proofkiwi review --base "$BASE" --head "$HEAD" \
+            --project "$MANIFEST" --mode "$MODE" "${options[@]}" --json \
+            --summary "$GITHUB_STEP_SUMMARY" > "$RUNNER_TEMP/review.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: proofkiwi-review
+          path: ${{ runner.temp }}/review.json
+          if-no-files-found: error
+          retention-days: 7
