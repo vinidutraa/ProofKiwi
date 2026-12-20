@@ -16,7 +16,10 @@ on:
         required: true
         type: string
       project:
-        required: true
+        description: Optional JSON model, required when functions is absent
+        type: string
+      functions:
+        description: Optional Python registry from the trusted base
         type: string
       mode:
         type: string
@@ -32,14 +35,17 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     env:
+      PROJECT: ${{ inputs.project || (github.repository == 'vinidutraa/ProofKiwi' && 'examples/store/project.json') || '' }}
+      FUNCTIONS: ${{ inputs.functions || (github.repository == 'vinidutraa/ProofKiwi' && '.proofkiwi/functions.json') || '' }}
       BASE: ${{ github.event.pull_request.base.sha || inputs.base || github.sha }}
       HEAD: ${{ github.event.pull_request.head.sha || inputs.head || github.sha }}
       ENGINE: ${{ inputs.tool_sha || github.event.pull_request.base.sha || github.sha }}
     steps:
       - name: Require immutable inputs
         run: |
+          [[ -n "$PROJECT" || -n "$FUNCTIONS" ]] || exit 2
           for sha in "$ENGINE" "$BASE" "$HEAD"; do
             [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 2
           done
@@ -77,9 +83,8 @@ jobs:
           git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$target" "$BASE"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD"
           test "$(git rev-parse --verify "$BASE^{commit}")" = "$BASE"
-      - name: Compare guarantees
+      - name: Review models and registered Python functions
         env:
-          MANIFEST: ${{ inputs.project || 'examples/store/project.json' }}
           MODE: ${{ inputs.mode || 'enforce' }}
           SHOW: ${{ inputs.show }}
         run: |
@@ -87,13 +92,24 @@ jobs:
           ulimit -v 1048576
           options=()
           if [[ -n "$SHOW" ]]; then options+=(--show "$SHOW"); fi
-          timeout 180s python -I -m proofkiwi review --base "$BASE" --head "$HEAD" \
-            --project "$MANIFEST" --mode "$MODE" "${options[@]}" --json \
-            --summary "$GITHUB_STEP_SUMMARY" > "$RUNNER_TEMP/review.json"
+          run_review() {
+            timeout 180s python -I -m proofkiwi "$@" --base "$BASE" --head "$HEAD" \
+              --mode "$MODE" "${options[@]}" --json --summary "$GITHUB_STEP_SUMMARY"
+          }
+          status=0
+          if [[ -n "$PROJECT" ]]; then
+            run_review review --project "$PROJECT" > "$RUNNER_TEMP/review.json" || status=$?
+          fi
+          if [[ -n "$FUNCTIONS" ]]; then
+            run_review review-python --manifest "$FUNCTIONS" > "$RUNNER_TEMP/python-review.json" || status=$?
+          fi
+          exit "$status"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
           name: proofkiwi-review
-          path: ${{ runner.temp }}/review.json
+          path: |
+            ${{ runner.temp }}/review.json
+            ${{ runner.temp }}/python-review.json
           if-no-files-found: error
           retention-days: 7

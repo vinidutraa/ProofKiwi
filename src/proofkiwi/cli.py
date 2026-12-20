@@ -10,6 +10,7 @@ from pathlib import Path
 
 import z3
 
+from . import python_review
 from .analysis import explain, impact, verify_project
 from .audit import audit, freeze
 from .checker import check
@@ -23,6 +24,7 @@ from .reporting import markdown, review
 from .revisions import revision
 
 EXIT = {
+    "NO_CHANGES": 0,
     "UNSUPPORTED": 4,
     "BLOCKED": 1,
     "APPROVED": 0,
@@ -117,6 +119,16 @@ def render(report: dict) -> None:
         print("  support", json.dumps(report["support"], sort_keys=True))
 
 
+def review_arguments(pr):
+    pr.add_argument("--base", required=True)
+    pr.add_argument("--head", default="HEAD")
+    pr.add_argument("--mode", choices=("enforce", "advisory"), default="enforce")
+    pr.add_argument("--timeout-ms", type=int, default=5000)
+    pr.add_argument("--show", action="append", default=[], help="allow a public witness symbol")
+    pr.add_argument("--summary", type=Path, help="append Markdown to a job summary")
+    pr.add_argument("--json", action="store_true")
+
+
 def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="proofkiwi")
     parser.add_argument("--version", action="version", version=version("proofkiwi"))
@@ -130,14 +142,11 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     server = commands.add_parser("mcp", help="serve read-only Git queries over stdio")
     server.add_argument("--root", type=Path, required=True)
     pr = commands.add_parser("review", help="generate a public Git review summary")
-    pr.add_argument("--base", required=True)
-    pr.add_argument("--head", default="HEAD")
+    review_arguments(pr)
     pr.add_argument("--project", default="project.json")
-    pr.add_argument("--mode", choices=("enforce", "advisory"), default="enforce")
-    pr.add_argument("--timeout-ms", type=int, default=5000)
-    pr.add_argument("--show", action="append", default=[], help="allow a public witness symbol")
-    pr.add_argument("--summary", type=Path, help="append Markdown to a job summary")
-    pr.add_argument("--json", action="store_true")
+    pypr = commands.add_parser("review-python", help="verify changed Python definitions in Git")
+    review_arguments(pypr)
+    pypr.add_argument("--manifest", default=".proofkiwi/functions.json")
     capture = commands.add_parser("freeze", help="emit a verified Git baseline as JSON")
     capture.add_argument("--base", default="HEAD")
     capture.add_argument("--project", default="project.json")
@@ -258,11 +267,17 @@ def main(argv: list[str] | None = None) -> int:
             print("Install proofkiwi[mcp] on Python 3.10+ to start the server", file=sys.stderr)
             return 2
         return serve(args.root)
-    if args.command == "review":
-        report = review(
-            args.base, args.head, args.project, args.mode, args.timeout_ms, args.show
-        )
-        summary = markdown(report)
+    if args.command in ("review", "review-python"):
+        if args.command == "review-python":
+            report = python_review.review(
+                args.base, args.head, args.manifest, args.mode, args.timeout_ms, args.show
+            )
+            summary = python_review.markdown(report)
+        else:
+            report = review(
+                args.base, args.head, args.project, args.mode, args.timeout_ms, args.show
+            )
+            summary = markdown(report)
         print(
             json.dumps(report, sort_keys=True) if args.json else summary,
             end="\n" if args.json else "",

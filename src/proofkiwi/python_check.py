@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import warnings
 from dataclasses import replace
 
 import z3
@@ -13,15 +14,25 @@ from .contracts import parse_contract
 from .symbolic import Unsupported, paths, select, signature
 
 
-def prove(source: str, filename: str, function: str, raw: str, timeout_ms: int = 5000) -> dict:
+def parse_source(source: str, filename: str) -> ast.Module:
+    if len(source.encode("utf8")) > 1024**2:
+        raise ValueError("Source exceeds 1 MiB")
+    # Parser warnings can quote untrusted source in public CI logs.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return ast.parse(source, filename=filename)
+
+
+def prove(
+    source: str | ast.Module, filename: str, function: str, raw: str, timeout_ms: int = 5000
+) -> dict:
     metadata = {"schema": "proofkiwi-python/1", "source": filename, "function": function}
     try:
-        if len(source.encode("utf8")) > 1024**2:
-            raise ValueError("Source exceeds 1 MiB")
         if not 1 <= timeout_ms <= 2147483647:
             raise ValueError("Invalid timeout")
         model = parse_contract(raw)
-        tree = ast.parse(source, filename=filename)
+        tree = parse_source(source, filename) if isinstance(source, str) else source
         node = select(tree, function)
         metadata["definition_line"] = node.lineno
         inputs = signature(node, "." in function, model.variables)

@@ -6,3 +6,5 @@ recursive-include .github/workflows *.yml
 recursive-include benchmarks *.py *.md *.json *.txt
 prune benchmarks/local
 recursive-include skills *.py *.md *.yaml
+
+include .proofkiwi/functions.json

@@ -26,9 +26,11 @@ jobs:
       - run: proofkiwi prove examples/python/retry.py examples/python/retry.json --function present --json
       - run: proofkiwi verify examples/store/project.json
       - run: proofkiwi explain examples/store/project.json orders.retry_safe --json
+      - run: proofkiwi review-python --base HEAD --json
       - run: proofkiwi diff HEAD . --project examples/store/project.json --json
       - run: proofkiwi repair examples/store/project.json orders.retry_safe --allow ttl=1:1440 --json
       - run: bash examples/github/demo.sh
+      - run: bash examples/github/python-demo.sh
       - run: python -m unittest discover -s benchmarks/tests -v
         if: matrix.python == '3.12'
       - run: python -m pip check

@@ -16,6 +16,19 @@ from .revisions import resolve
 MAX_FINDINGS = 100
 
 
+def validate_options(timeout_ms: int, show: list[str], project: str) -> None:
+    if not 1 <= timeout_ms <= 2147483647 or len(show) > 8 or len(project) > 512:
+        raise ValueError("invalid review limits")
+    for name in show:
+        identifier(name)
+        if len(name) > 64:
+            raise ValueError("invalid display symbol")
+
+
+def public_values(sample: dict, show: list[str]) -> dict:
+    return {k: sample[k] for k in show if k in sample and abs(sample[k]) < 2**63}
+
+
 def finding(goal: str, item: dict, show: list[str]) -> dict:
     # Only publish names from the trusted baseline. Added goals can contain secrets.
     public = {
@@ -41,7 +54,7 @@ def finding(goal: str, item: dict, show: list[str]) -> dict:
             continue
         public["witness"] = {
             "kind": kind,
-            "values": {k: sample[k] for k in show if k in sample and abs(sample[k]) < 2**63},
+            "values": public_values(sample, show),
         }
         break
     return public
@@ -59,12 +72,7 @@ def review(
         "findings": [],
     }
     try:
-        if not 1 <= timeout_ms <= 2147483647 or len(show) > 8 or len(project) > 512:
-            raise ValueError("invalid review limits")
-        for name in show:
-            identifier(name)
-            if len(name) > 64:
-                raise ValueError("invalid display symbol")
+        validate_options(timeout_ms, show, project)
         scope = manifest_path(project)
         report["project"] = scope
         for name, ref in (("base", base), ("head", head)):

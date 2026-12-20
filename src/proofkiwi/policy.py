@@ -15,17 +15,22 @@ PROTECTED = (".proofkiwi", ".github/workflows")
 POLICY = "specveto/1"
 
 
-def manifest_path(value: str) -> str:
+def repository_path(value: str, suffix: str) -> str:
     if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9_./-]+", value):
         raise ValueError("expected a repository-relative manifest path")
     path = PurePosixPath(value)
     if (
         path.is_absolute()
         or ".." in path.parts
-        or path.suffix != ".json"
+        or path.suffix != suffix
         or str(path).startswith("-")
     ):
-        raise ValueError("expected a repository-relative JSON file")
+        raise ValueError(f"expected a repository-relative {suffix} file")
+    return str(path)
+
+
+def manifest_path(value: str) -> str:
+    path = repository_path(value, ".json")
     if git("rev-parse", "--show-prefix").strip():
         raise ValueError("run SpecVeto at the repository root")
     return str(path)
